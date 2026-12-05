@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iago Queiroz Fotografia — Área do Fotógrafo</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1F374F" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --cyan:#41C4F4;--blue:#21558D;--navy:#1F374F;--bg:#F4F7FA;--card:#FFFFFF;--ink:#1F374F;
+      --white:#FFFFFF;--muted:#5A6B7C;--wa:#25D366;--danger:#D93848;--r-lg:18px;--r-md:12px;--sh:0 12px 30px rgba(31,55,79,.12);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+    body{font-family:'Montserrat',sans-serif;color:var(--ink);background-color:var(--bg);background-image:linear-gradient(142deg,rgba(65,196,244,.14) 0%,rgba(33,85,141,.07) 42%,transparent 42.3%);min-height:100vh;line-height:1.45;display:flex;flex-direction:column}
+    header{background:linear-gradient(135deg,var(--navy),var(--blue));color:var(--white);padding:16px 22px;box-shadow:0 4px 20px rgba(31,55,79,.2);position:sticky;top:0;z-index:120}
+    .header-box,.wrap{max-width:1060px;margin:0 auto;width:100%}
+    .header-box{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .brand h1{font-family:'Oswald',sans-serif;font-size:1.5rem;letter-spacing:1.5px;text-transform:uppercase}
+    .brand span{font-size:.75rem;letter-spacing:3.5px;color:var(--cyan);font-weight:700;text-transform:uppercase;display:block}
+    .menu-btn{background:rgba(255,255,255,.14);color:var(--white);border:1.5px solid rgba(65,196,244,.65);width:44px;height:42px;border-radius:11px;font-size:1.35rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .2s,background .2s}
+    .menu-btn:hover{transform:scale(1.06);background:rgba(65,196,244,.25)}
+
+    /* Tela Inicial de Login do Fotógrafo */
+    .gate-wrap{max-width:960px;margin:28px auto 0;padding:0 18px;width:100%;flex:1;display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:start}
+    @media(max-width:860px){.gate-wrap{grid-template-columns:1fr}}
+    .hero-card,.login-card,.card{background:var(--card);border-radius:var(--r-lg);padding:24px;box-shadow:var(--sh);border:1px solid rgba(33,85,141,.14)}
+    .logo-mark{display:inline-flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--navy),var(--blue));color:var(--white);padding:12px 16px;border-radius:14px;margin-bottom:16px}
+    .logo-emblem{width:44px;height:44px;border-radius:11px;background:rgba(65,196,244,.18);border:1.5px solid var(--cyan);display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-size:1.15rem;font-weight:700;color:var(--cyan);letter-spacing:1px}
+    .logo-mark strong{display:block;font-family:'Oswald',sans-serif;font-size:1.15rem;letter-spacing:1px;text-transform:uppercase}
+    .logo-mark small{display:block;font-size:.68rem;letter-spacing:2.4px;color:var(--cyan);text-transform:uppercase;font-weight:700}
+    .hero-card h2,.login-card h2,h2{font-family:'Oswald',sans-serif;font-size:1.45rem;color:var(--ink);text-transform:uppercase;margin-bottom:12px}
+    .hero-desc{font-size:.9rem;color:var(--muted);margin-bottom:16px}
+    .purpose-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+    .purpose-list li{background:rgba(65,196,244,.08);border:1px solid rgba(33,85,141,.14);border-radius:12px;padding:11px 13px;font-size:.83rem}
+    .purpose-list li strong{display:block;color:var(--ink);margin-bottom:2px}
+
+    /* Área Principal Pós-Login */
+    .wrap{margin:24px auto 0;padding:0 18px;display:grid;grid-template-columns:1.6fr 1fr;gap:22px;align-items:start;flex:1}
+    @media(max-width:860px){.wrap{grid-template-columns:1fr}}
+    .cfg-block{background:#F8FBFE;border:1.5px solid #DCE6F0;border-radius:14px;padding:13px;margin-bottom:13px}
+    .cfg-block-title{font-family:'Oswald',sans-serif;font-size:.98rem;color:#21558D;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #E2EBF3}
+    .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#EBF1F6;padding:7px;border-radius:14px;margin-bottom:22px}
+    @media(max-width:540px){.tabs{grid-template-columns:1fr}}
+    .tab-btn{border:2px solid transparent;background:var(--white);padding:11px;border-radius:10px;font-family:inherit;font-weight:700;font-size:.82rem;color:var(--muted);cursor:pointer;transform:scale(.97);opacity:.86;transition:all .24s cubic-bezier(.22,1,.36,1)}
+    .tab-btn.active{background:var(--navy);color:var(--white);border-color:var(--cyan);transform:scale(1.04);opacity:1}
+    .pkg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-bottom:18px}
+    .pkg-card{border:2px solid #DCE5EE;border-radius:var(--r-md);padding:14px 10px;text-align:center;cursor:pointer;background:var(--card);color:var(--ink);transform:scale(.97);opacity:.88;transition:all .24s cubic-bezier(.22,1,.36,1)}
+    .pkg-card.selected{border-color:var(--cyan);background:rgba(65,196,244,.14);box-shadow:0 10px 22px rgba(33,85,141,.18);transform:scale(1.04);opacity:1}
+    .pkg-h{font-family:'Oswald',sans-serif;font-size:1.5rem;font-weight:700}
+    .pkg-p{font-size:1.08rem;font-weight:800;color:var(--blue);margin-top:3px}
+    .pkg-d{font-size:.74rem;color:var(--muted);margin-top:5px;line-height:1.3}
+    .summary{background:linear-gradient(135deg,var(--navy),var(--blue));color:var(--white);border-radius:var(--r-md);padding:16px 18px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px 14px;overflow:hidden}
+    .summary>div:first-child{flex:1 1 165px;min-width:0}
+    .summary h3{font-size:clamp(1rem,3.6vw,1.18rem);line-height:1.25}
+    .summary small{display:block;font-size:.76rem;opacity:.88;margin-top:3px}
+    .summary-val{font-family:'Oswald',sans-serif;font-size:clamp(1.3rem,5vw,1.85rem);color:var(--cyan);font-weight:700;white-space:nowrap;line-height:1.1}
+    .avulso-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:18px}
+    .avulso-box{border:2px solid #DCE5EE;border-radius:var(--r-md);padding:15px;background:rgba(255,255,255,.72);cursor:pointer;transition:border-color .2s,transform .2s}
+    .avulso-box.selected{border-color:var(--cyan);background:rgba(65,196,244,.14);transform:scale(1.02)}
+    .avulso-box strong{display:block;font-size:.95rem;margin-bottom:4px}
+    .avulso-box span{font-family:'Oswald',sans-serif;font-size:1.4rem;font-weight:700;color:var(--blue);display:block}
+    .avulso-box small{display:block;font-size:.75rem;color:var(--muted);margin-top:4px}
+    .actions{display:flex;flex-direction:column;gap:10px}
+    .btn{display:flex;align-items:center;justify-content:center;padding:12px 16px;border-radius:var(--r-md);font-family:inherit;font-weight:700;font-size:.88rem;text-decoration:none;border:none;cursor:pointer;transition:transform .22s cubic-bezier(.22,1,.36,1)}
+    .btn:hover{transform:scale(1.025)}
+    .btn-save{background:var(--navy);color:var(--white)}
+    .btn-wa{background:var(--wa);color:var(--white)}
+    .btn-pix{background:var(--white);color:#1F374F;border:2px solid #1F374F}
+    .btn-ban{background:linear-gradient(135deg,var(--blue),var(--cyan));color:var(--white)}
+    .btn-del{background:#FDECEF;color:var(--danger)}
+    .clients-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+    .filter-bar{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-bottom:12px}
+    @media(max-width:520px){.filter-bar{grid-template-columns:1fr}}
+    .filter-bar input,.filter-bar select{width:100%;padding:9px 11px;border:1.5px solid #CFDCE8;border-radius:10px;font-family:inherit;font-size:.83rem;color:#1F374F;background:#FFF}
+    .badge{font-size:.75rem;font-weight:700;color:var(--blue);background:#EAF4FC;padding:5px 10px;border-radius:8px}
+    .clients-list{display:flex;flex-direction:column;gap:10px}
+    .client-item{border:1.5px solid #DCE5EE;border-radius:var(--r-md);padding:13px 15px;background:rgba(255,255,255,.78);display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+    .client-meta{flex:1 1 200px;min-width:0}
+    .client-meta p{font-size:.8rem;color:var(--muted);margin-top:2px}
+    .status-sel{margin-top:6px;padding:5px 8px;border-radius:8px;border:1.5px solid #CFDCE8;font-family:inherit;font-size:.76rem;font-weight:700;color:#1F374F;background:#F4F8FC}
+    .client-acts{display:flex;gap:8px;align-items:center;margin-left:auto}
+    .mini-btn{padding:7px 11px;border-radius:8px;font-size:.78rem;font-weight:700;border:none;cursor:pointer;flex-shrink:0}
+    .mini-wa{background:var(--wa);color:var(--white)}
+    .mini-del{background:#FDECEF;color:var(--danger)}
+    .empty{text-align:center;padding:22px 10px;color:var(--muted);font-size:.88rem}
+    .hidden{display:none!important}
+    .qr-card{text-align:center}
+    .qr-box{background:var(--white);padding:12px;border-radius:var(--r-md);display:inline-block;border:2px solid var(--cyan);margin:6px 0 10px;cursor:pointer;transition:transform .22s}
+    .qr-box:hover{transform:scale(1.04)}
+    .qr-hint{font-size:.8rem;color:var(--blue);font-weight:700}
+    .drawer-overlay,.overlay{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity .22s}
+    .drawer-overlay{background:rgba(31,55,79,.65);backdrop-filter:blur(3px);z-index:950}
+    .overlay{background:rgba(31,55,79,.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px;z-index:999}
+    .drawer-overlay.open,.overlay.open{opacity:1;pointer-events:auto}
+    .drawer{position:fixed;top:0;right:-340px;width:320px;max-width:90vw;height:100vh;background:var(--white);color:#1F374F;z-index:960;padding:22px 18px;box-shadow:-10px 0 30px rgba(0,0,0,.22);overflow-y:auto;transition:right .26s cubic-bezier(.22,1,.36,1)}
+    .drawer.open{right:0}
+    .drawer-zone{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;color:#21558D;background:#EAF4FC;border:1px solid #C8E2F8;border-radius:8px;padding:6px 10px;margin-bottom:10px}
+    .drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .drawer-nav{display:flex;flex-direction:column;gap:8px}
+    .drawer-item{text-align:left;padding:12px 14px;border-radius:10px;border:1.5px solid #DCE5EE;background:#F8FBFE;font-family:inherit;font-weight:700;font-size:.88rem;color:#1F374F;cursor:pointer}
+    .drawer-item.active{background:#1F374F;color:var(--white);border-color:#41C4F4}
+    .drawer-email-badge{padding:11px 14px;border-radius:10px;border:1.5px solid var(--cyan);background:#EAF4FC;color:#1F374F;font-size:.82rem;font-weight:700;word-break:break-all}
+    .drawer-email-badge small{display:block;font-size:.7rem;color:#21558D;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px}
+    .modal{background:var(--white);color:#1F374F;border-radius:var(--r-lg);padding:22px 18px;max-width:480px;width:100%;max-height:88vh;overflow-y:auto;position:relative}
+    .modal h2{color:#1F374F}
+    .modal.qr-m{max-width:350px;text-align:center}
+    .close-btn{position:absolute;top:12px;right:12px;background:#EBF1F6;color:#1F374F;border:none;width:32px;height:32px;border-radius:50%;font-weight:700;cursor:pointer}
+    .field{margin-bottom:10px;text-align:left}
+    .field:last-child{margin-bottom:0}
+    .field label{display:block;font-size:.74rem;font-weight:700;color:#1F374F;margin-bottom:4px}
+    .field input,.field select,.field textarea{width:100%;padding:9px 11px;border:1.5px solid #CFDCE8;border-radius:10px;font-family:inherit;font-size:.85rem;color:#1F374F;background:#FFF}
+    .field textarea{min-height:92px;resize:vertical}
+    .field input[type="color"]{height:38px;padding:2px;cursor:pointer}
+    .check-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:.82rem;font-weight:700;color:#1F374F}
+    .row-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+    .preset-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+    .preset-chip{padding:6px 10px;border-radius:8px;border:1.5px solid #21558D;background:#FFF;color:#1F374F;font-family:inherit;font-size:.75rem;font-weight:700;cursor:pointer}
+    .pkg-edit-card{border:1.5px solid #D8E3EE;border-radius:11px;padding:9px;margin-bottom:8px;background:#FFF}
+    .pkg-edit-top{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:6px}
+    .pkg-edit-card input{width:100%;padding:8px 10px;border:1.5px solid #CFDCE8;border-radius:8px;font-family:inherit;font-size:.84rem;color:#1F374F;background:#FFF}
+    .add-pkg-btn{padding:9px 14px;font-size:.82rem;margin-top:2px;margin-bottom:0;width:auto;align-self:flex-start}
+    .feedback{font-size:.8rem;font-weight:600;color:#21558D;margin:8px 0;min-height:16px}
+    .qr-m-box{margin:12px auto;padding:12px;border:3px solid var(--cyan);border-radius:14px;display:inline-block}
+    .slug-box{background:#EAF4FC;border:1.5px solid #BCE0FA;border-radius:10px;padding:10px;font-size:.78rem;color:#1F374F;margin-top:8px;word-break:break-all}
+    .slug-box strong{display:block;color:#21558D;margin-bottom:3px;font-size:.72rem;text-transform:uppercase}
+
+    footer{text-align:center;margin-top:36px;padding:18px 16px 28px;color:var(--muted);font-size:.84rem;display:flex;flex-direction:column;align-items:center;gap:6px}
+    .footer-social a{color:var(--blue);font-weight:700;text-decoration:none}
+    .footer-brand{font-weight:700;color:var(--ink);font-size:.82rem}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-box">
+      <div class="brand">
+        <h1 id="headerTitle">Área do Fotógrafo</h1>
+        <span id="headerSubtitle">Iago Queiroz Fotografia</span>
+      </div>
+      <button type="button" class="menu-btn" id="headerMenuBtn" onclick="openDrawer()" aria-label="Opções">&#8801;</button>
+    </div>
+  </header>
+
+  <!-- TELA INICIAL DE LOGIN DO FOTÓGRAFO -->
+  <section class="gate-wrap" id="authGateSection">
+    <div class="hero-card">
+      <div class="logo-mark">
+        <div class="logo-emblem">IQF</div>
+        <div>
+          <strong>Iago Queiroz Fotografia</strong>
+          <small>Painel Profissional</small>
+        </div>
+      </div>
+      <h2>Objetivo da Página para o Fotógrafo</h2>
+      <p class="hero-desc">
+        Este espaço foi criado para o fotógrafo gerenciar seus pacotes, valores avulsos, links de galeria, WhatsApp e atendimento a clientes de forma organizada e vinculada à própria conta.
+      </p>
+      <ul class="purpose-list">
+        <li>
+          <strong>Seus dados ficam na sua conta</strong>
+          WhatsApp, Banlek, Pixieset, @ do Instagram e pacotes só passam a valer após o cadastro e o login da conta do fotógrafo.
+        </li>
+        <li>
+          <strong>Gestão de pacotes e fotos avulsas</strong>
+          Defina durações, preços, descrições e modelos prontos para o seu dia a dia.
+        </li>
+        <li>
+          <strong>Acompanhamento de clientes</strong>
+          Salve agendamentos, atualize o status do ensaio ou entrega e chame no WhatsApp com praticidade.
+        </li>
+      </ul>
+    </div>
+
+    <div class="login-card">
+      <h2>Entrar na Conta do Fotógrafo</h2>
+      <form onsubmit="loginProfile(event)">
+        <div class="field">
+          <label for="gateEmail">E-mail</label>
+          <input type="email" id="gateEmail" required autocomplete="email" placeholder="seuemail@exemplo.com" />
+        </div>
+        <div class="field">
+          <label for="gatePass">Senha</label>
+          <input type="password" id="gatePass" required minlength="6" autocomplete="current-password" placeholder="Digite sua senha" />
+        </div>
+        <p class="feedback" id="gateFeedback"></p>
+        <div class="actions">
+          <button type="submit" class="btn btn-save">Fazer Login e Abrir Site</button>
+          <button type="button" class="btn btn-ban" onclick="registerFromGate()">Criar Nova Conta do Fotógrafo</button>
+          <button type="button" class="btn btn-pix" onclick="resetPasswordFromGate()">Esqueci Minha Senha</button>
+        </div>
+      </form>
+
+      <div id="gateRecoveryBox" class="cfg-block hidden" style="margin-top:14px;">
+        <div class="cfg-block-title">Definir Nova Senha</div>
+        <div class="field">
+          <label for="gateNewPass">Nova senha</label>
+          <input type="password" id="gateNewPass" minlength="6" placeholder="Mínimo 6 caracteres" />
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-save" onclick="updateRecoveredPassword('gate')">Salvar Nova Senha</button>
+          <button type="button" class="btn btn-pix" onclick="closeRecoveryBox()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAVETA DO FOTÓGRAFO -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="menuDrawer">
+    <div class="drawer-zone">Área do Fotógrafo</div>
+    <div class="drawer-head">
+      <h2 style="margin:0;">Opções</h2>
+      <button type="button" class="close-btn" style="position:static;" onclick="closeDrawer()" aria-label="Fechar menu">x</button>
+    </div>
+    <div class="drawer-nav">
+      <div class="drawer-email-badge hidden" id="drawerConnectedEmail">
+        <small>Conta conectada</small>
+        <span id="drawerConnectedEmailText"></span>
+      </div>
+      <button type="button" class="drawer-item" data-section="secConfig" onclick="openOptionModal('secConfig')">Configurações</button>
+      <button type="button" class="drawer-item" data-section="secSocial" onclick="openOptionModal('secSocial')">Redes sociais</button>
+      <button type="button" class="drawer-item" data-section="secConta" onclick="openOptionModal('secConta')">Conta</button>
+      <button type="button" class="drawer-item" data-section="secFeedback" onclick="openOptionModal('secFeedback')">Feedback ao CEO</button>
+    </div>
+  </aside>
+
+  <!-- TELA PRINCIPAL DO FOTÓGRAFO -->
+  <main class="wrap hidden" id="mainWorkspace">
+    <section class="card">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabPacote" onclick="setTab('pacote')">Pacotes</button>
+        <button type="button" class="tab-btn" id="tabAvulso" onclick="setTab('avulso')">Fotos Avulsas</button>
+        <button type="button" class="tab-btn" id="tabClientes" onclick="setTab('clientes')">Salvos (<span id="savedCount">0</span>)</button>
+      </div>
+
+      <div id="pacoteSection">
+        <div id="pacotesEnabledBox">
+          <div class="pkg-grid" id="pkgGrid"></div>
+          <div class="summary">
+            <div>
+              <h3 id="selectedTitle">Pacote - 1h</h3>
+              <small id="selectedDesc">Cobertura fotográfica</small>
+            </div>
+            <div class="summary-val" id="selectedPrice">R$ 0,00</div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-save" onclick="openModal('clientModal')">Salvar Cliente</button>
+            <a id="portfolioBtnPacote" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-pix hidden">Portfólio</a>
+          </div>
+        </div>
+        <div id="pacotesDisabledBox" class="empty hidden">Pacotes desativados em Configurações.</div>
+      </div>
+
+      <div id="avulsoSection" class="hidden">
+        <div id="avulsoEnabledBox">
+          <div class="avulso-grid">
+            <div class="avulso-box selected" id="boxAvulsoUnit" onclick="selectAvulsoType('unit')">
+              <strong>Foto unitário</strong>
+              <span id="avulsoUnitPrice">R$ 0,00</span>
+              <small>Escolha individual na galeria</small>
+            </div>
+            <div class="avulso-box" id="boxAvulsoFacial" onclick="selectAvulsoType('facial')">
+              <strong>Pacote facial</strong>
+              <span id="facialPrice">R$ 0,00</span>
+              <small>Todas as fotos do participante</small>
+            </div>
+          </div>
+          <div class="actions">
+            <a id="banlekLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ban hidden">Banlek</a>
+            <a id="portfolioBtnAvulso" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-pix hidden">Portfólio</a>
+          </div>
+        </div>
+        <div id="avulsoDisabledBox" class="empty hidden">Fotos avulsas desativadas em Configurações.</div>
+      </div>
+
+      <div id="clientesSection" class="hidden">
+        <div class="clients-top">
+          <h2>Clientes Salvos</h2>
+          <span class="badge" id="syncBadge">Armazenamento local</span>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="clientSearchInput" oninput="renderClients()" placeholder="Buscar por nome, data, hora ou contato..." />
+          <select id="clientStatusFilter" onchange="renderClients()">
+            <option value="Todos">Todos os status</option>
+            <option value="Aguardando confirmação">Aguardando confirmação</option>
+            <option value="Ensaio feito">Ensaio feito</option>
+            <option value="Fotos entregues">Fotos entregues</option>
+          </select>
+        </div>
+        <div id="clientsList" class="clients-list"></div>
+      </div>
+    </section>
+
+    <aside class="card qr-card">
+      <h2>WhatsApp</h2>
+      <div id="qrConfiguredBox">
+        <div class="qr-box" onclick="openModal('qrModal')" title="Ampliar QR Code"><div id="qrcodeSide"></div></div>
+        <p class="qr-hint">Ampliar QR Code</p>
+        <a id="mainWaLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="margin-top:12px;">Meu WhatsApp</a>
+      </div>
+      <div id="qrUnconfiguredBox" class="empty">
+        Cadastre seu WhatsApp em <strong>Configurações</strong> para gerar o QR Code e o link direto.
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="footer-social hidden" id="footerSocialBox">
+      <a id="footerInstaLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+    </div>
+    <p class="footer-brand">Iago Queiroz Fotografia &copy; <span id="copyrightYear">2026</span> — Todos os direitos reservados.</p>
+  </footer>
+
+  <!-- MODAIS -->
+  <div class="overlay" id="optionsModal" onclick="closeBackdrop(event,'optionsModal')">
+    <div class="modal">
+      <button type="button" class="close-btn" onclick="closeModal('optionsModal')" aria-label="Fechar">x</button>
+
+      <div id="secConfig" class="opt-sec hidden">
+        <h2>Configurações</h2>
+
+        <div class="cfg-block">
+          <div class="cfg-block-title">1. Modelos Prontos</div>
+          <div class="preset-row" id="presetButtonsRow"></div>
+          <div class="row-2">
+            <div class="field"><label for="newPresetName">Nome do modelo</label><input type="text" id="newPresetName" placeholder="Ex: Casamento" /></div>
+            <div class="field"><button type="button" class="btn btn-pix" style="padding:9px 10px;font-size:.8rem;width:100%;" onclick="saveCustomPreset()">Salvar Modelo Atual</button></div>
+          </div>
+        </div>
+
+        <div class="cfg-block">
+          <div class="cfg-block-title">2. Pacotes</div>
+          <label class="check-row"><input type="checkbox" id="cfgPkgEnabled" /> Habilitar pacotes</label>
+          <div id="cfgPkgRows"></div>
+          <button type="button" class="btn btn-pix add-pkg-btn" onclick="addPkgRow()">+ Pacote</button>
+        </div>
+
+        <div class="cfg-block">
+          <div class="cfg-block-title">3. WhatsApp do Fotógrafo</div>
+          <div class="field"><label for="cfgWaNumber">Seu número ou link (QR Code e envio)</label><input type="text" id="cfgWaNumber" placeholder="Ex: 85999999999 ou https://wa.me/..." /></div>
+        </div>
+
+        <div class="cfg-block">
+          <div class="cfg-block-title">4. Fotos Avulsas</div>
+          <label class="check-row"><input type="checkbox" id="cfgAvulsoEnabled" /> Habilitar fotos avulsas</label>
+          <div class="row-2">
+            <div class="field"><label for="cfgAvulsoPrice">Valor foto avulsa</label><input type="text" id="cfgAvulsoPrice" placeholder="0,00" /></div>
+            <div class="field"><label for="cfgFacialPrice">Valor pacote facial</label><input type="text" id="cfgFacialPrice" placeholder="0,00" /></div>
+          </div>
+          <label class="check-row" style="margin-top:8px;"><input type="checkbox" id="cfgFacialEnabled" /> Habilitar pacote facial</label>
+          <div class="field"><label for="cfgBanlekUrl">Seu perfil / Link da Banlek</label><input type="text" id="cfgBanlekUrl" placeholder="https://banlek.com/seu_perfil" /></div>
+        </div>
+
+        <div class="cfg-block">
+          <div class="cfg-block-title">5. Portfólio Externo</div>
+          <label class="check-row"><input type="checkbox" id="cfgPortfolioEnabled" /> Habilitar botão de portfólio</label>
+          <div class="row-2">
+            <div class="field"><label for="cfgPortfolioLabel">Nome no botão</label><input type="text" id="cfgPortfolioLabel" placeholder="Pixieset" /></div>
+            <div class="field"><label for="cfgPortfolioUrl">Seu link do portfólio</label><input type="text" id="cfgPortfolioUrl" placeholder="https://..." /></div>
+          </div>
+        </div>
+
+        <div class="cfg-block">
+          <div class="cfg-block-title">6. Cores do Site</div>
+          <div class="row-2">
+            <div class="field"><label for="cfgColorNavy">Escura</label><input type="color" id="cfgColorNavy" /></div>
+            <div class="field"><label for="cfgColorBlue">Média</label><input type="color" id="cfgColorBlue" /></div>
+            <div class="field"><label for="cfgColorCyan">Destaque</label><input type="color" id="cfgColorCyan" /></div>
+            <div class="field"><label for="cfgColorBg">Fundo</label><input type="color" id="cfgColorBg" /></div>
+          </div>
+        </div>
+
+        <div class="cfg-block">
+          <div class="cfg-block-title">7. Link de Vitrine do Cliente</div>
+          <div class="field"><label for="cfgPublicSlug">Seu identificador público (slug)</label><input type="text" id="cfgPublicSlug" placeholder="seu-nome-fotografia" /></div>
+          <div class="slug-box">
+            <strong>Parâmetro para a página do cliente:</strong>
+            <span id="clientLinkPreview">cliente.html?p=</span>
+          </div>
+        </div>
+
+        <p class="feedback" id="cfgFeedback"></p>
+        <div class="actions">
+          <button type="button" class="btn btn-save" onclick="saveSettings()">Salvar Configurações</button>
+          <button type="button" class="btn btn-del" onclick="resetSettings()">Limpar / Resetar Dados da Conta</button>
+        </div>
+      </div>
+
+      <div id="secSocial" class="opt-sec hidden">
+        <h2>Redes Sociais</h2>
+        <div class="cfg-block">
+          <div class="field"><label for="cfgInstaHandle">Seu @ ou link do Instagram</label><input type="text" id="cfgInstaHandle" placeholder="@seu_instagram" /></div>
+          <p class="feedback" id="socialFeedback"></p>
+          <div class="actions">
+            <button type="button" class="btn btn-save" onclick="saveSocialOnly()">Salvar Instagram</button>
+            <button type="button" class="btn btn-ban" onclick="shareInstagram()">Compartilhar / Abrir Instagram</button>
+            <button type="button" class="btn btn-wa" onclick="shareWhatsAppSocial()">Compartilhar WhatsApp</button>
+            <button type="button" class="btn btn-pix" onclick="openModal('qrModal')">Ver QR Code do WhatsApp</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="secConta" class="opt-sec hidden">
+        <h2>Conta</h2>
+        <div class="cfg-block">
+          <div class="field"><label for="accProfileName">Seu nome no perfil</label><input type="text" id="accProfileName" placeholder="Seu nome como fotógrafo" /></div>
+          <div class="row-2">
+            <div class="field"><label for="accHeaderTitle">Título no topo</label><input type="text" id="accHeaderTitle" placeholder="Seu estúdio ou nome" /></div>
+            <div class="field"><label for="accHeaderSub">Subtítulo no topo</label><input type="text" id="accHeaderSub" placeholder="Fotografia" /></div>
+          </div>
+          <p class="feedback" id="accFeedback"></p>
+          <div class="actions">
+            <button type="button" class="btn btn-save" onclick="saveAccountDetails()">Salvar Dados da Conta</button>
+            <button type="button" class="btn btn-ban" onclick="switchAccount()">Trocar de Conta</button>
+            <button type="button" class="btn btn-del" onclick="logoutProfile()">Sair da Conta</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="secFeedback" class="opt-sec hidden">
+        <h2>Feedback ao CEO</h2>
+        <div class="cfg-block">
+          <form onsubmit="sendCeoFeedback(event)">
+            <div class="field">
+              <label for="fbType">Tipo</label>
+              <select id="fbType">
+                <option value="Sugestão">Sugestão</option>
+                <option value="Opinião">Opinião</option>
+                <option value="Reclamação">Reclamação</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fbMessage">Sua mensagem para o CEO</label>
+              <textarea id="fbMessage" required placeholder="Conte sua opinião, sugestão ou problema encontrado..."></textarea>
+            </div>
+            <p class="feedback" id="fbFeedback"></p>
+            <div class="actions">
+              <button type="submit" class="btn btn-save">Enviar Feedback</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="clientModal" onclick="closeBackdrop(event,'clientModal')">
+    <div class="modal">
+      <button type="button" class="close-btn" onclick="closeModal('clientModal')" aria-label="Fechar">x</button>
+      <h2>Salvar Cliente</h2>
+      <form id="clientForm" onsubmit="saveClientData(event)">
+        <div class="cfg-block">
+          <div class="field"><label for="cName">Nome do cliente</label><input type="text" id="cName" required placeholder="Nome completo" /></div>
+          <div class="row-2">
+            <div class="field"><label for="cBday">Aniversário / Data</label><input type="date" id="cBday" required /></div>
+            <div class="field"><label for="cTime">Horário</label><input type="time" id="cTime" required /></div>
+          </div>
+          <div class="field"><label for="cContact">Contato (WhatsApp ou e-mail)</label><input type="text" id="cContact" required placeholder="(85) 99999-9999" /></div>
+        </div>
+        <p class="feedback" id="clientFeedback"></p>
+        <div class="actions">
+          <button type="submit" class="btn btn-save">Salvar na Aba Clientes</button>
+          <button type="button" class="btn btn-wa" onclick="saveAndSendWhatsApp()">Salvar e Enviar no WhatsApp</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="overlay" id="qrModal" onclick="closeBackdrop(event,'qrModal')">
+    <div class="modal qr-m">
+      <button type="button" class="close-btn" onclick="closeModal('qrModal')" aria-label="Fechar">x</button>
+      <h2>WhatsApp</h2>
+      <div class="qr-m-box"><div id="qrcodeModal"></div></div>
+      <a id="modalWaLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa">Abrir WhatsApp</a>
+    </div>
+  </div>
+
+  <script>
+    const BASE_CLIENTS_KEY = "iq_clientes_salvos_v3";
+    const BASE_SETTINGS_KEY = "iq_config_v3";
+    const CLIENTS_TABLE = "clientes";
+    const CONFIG_TABLE = "perfis_config";
+    const FEEDBACK_TABLE = "feedbacks";
+    const SUPABASE_URL = "https://kagzyczbkxurzhhlyulx.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Y9nJ66wLh3YCQDL4NWdRhg_PiaiYvC3";
+    const CEO_WHATSAPP = "5585994092335";
+    const CEO_WA_LINK = "https://wa.me/message/CE3W5SO2FSTNP1";
+
+    const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const BUILTIN_PRESETS = {
+      "Pacotes": [
+        { hours: "1h", price: "0,00", title: "Pacote - 1h", desc: "Defina os detalhes na configuração" },
+        { hours: "2h", price: "0,00", title: "Pacote - 2h", desc: "Defina os detalhes na configuração" }
+      ],
+      "Ensaio": [
+        { hours: "1h", price: "0,00", title: "Ensaio - 1h", desc: "Defina os detalhes na configuração" },
+        { hours: "2h", price: "0,00", title: "Ensaio - 2h", desc: "Defina os detalhes na configuração" }
+      ],
+      "Evento": [
+        { hours: "2h", price: "0,00", title: "Evento - 2h", desc: "Defina os detalhes na configuração" },
+        { hours: "4h", price: "0,00", title: "Evento - 4h", desc: "Defina os detalhes na configuração" }
+      ]
+    };
+
+    const DEFAULT_CONFIG = {
+      publicSlug: "",
+      profileName: "",
+      headerTitle: "Área do Fotógrafo",
+      headerSubtitle: "Iago Queiroz Fotografia",
+      pkgEnabled: true,
+      packages: BUILTIN_PRESETS["Pacotes"].map(x => ({ ...x })),
+      customPresets: {},
+      waInput: "",
+      avulsoEnabled: true,
+      avulsoPrice: "0,00",
+      facialEnabled: true,
+      facialPrice: "0,00",
+      banlekUrl: "",
+      portfolioEnabled: false,
+      portfolioLabel: "Portfólio",
+      portfolioUrl: "",
+      instaHandle: "",
+      colorNavy: "#1F374F",
+      colorBlue: "#21558D",
+      colorCyan: "#41C4F4",
+      colorBg: "#F4F7FA"
+    };
+
+    let currentUser = null;
+    let isRecoveryMode = false;
+    let clientsCache = [];
+    let cfg = createFreshDefaultConfig();
+    let selectedPkgIndex = 0;
+    let selectedAvulso = "unit";
+    let lastWaSignature = "";
+
+    const $ = id => document.getElementById(id);
+    const esc = t => String(t ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+    function createFreshDefaultConfig() {
+      return {
+        ...DEFAULT_CONFIG,
+        packages: DEFAULT_CONFIG.packages.map(p => ({ ...p })),
+        customPresets: {}
+      };
+    }
+
+    function getUserScopedKey(baseKey, userId = currentUser?.id) {
+      return userId ? `${baseKey}_${userId}` : `${baseKey}_anon`;
+    }
+
+    const copyText = t => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).catch(() => {});
+      }
+    };
+
+    const openSameTab = u => {
+      if (!u) return;
+      try {
+        window.location.assign(u);
+      } catch {
+        window.open(u, "_self");
+      }
+    };
+
+    const getActivePkgs = () => Array.isArray(cfg.packages) && cfg.packages.length ? cfg.packages : createFreshDefaultConfig().packages;
+    const cleanPrice = v => (String(v ?? "").replace(/^R\$\s*/i, "").trim()) || "0,00";
+    const cleanSlug = v => String(v ?? "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9-]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+
+    function makeUuid() {
+      if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+        return crypto.randomUUID();
+      }
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+        const r = Math.floor(Math.random() * 16);
+        const v = c === "x" ? r : ((r & 0x3) | 0x8);
+        return v.toString(16);
+      });
+    }
+
+    function normalizeHex(hex, fallback) {
+      const raw = String(hex || "").trim();
+      const match3 = raw.match(/^#([0-9a-fA-F]{3})$/);
+      if (match3) {
+        return "#" + match3[1].split("").map(ch => ch + ch).join("").toUpperCase();
+      }
+      const match6 = raw.match(/^#([0-9a-fA-F]{6})$/);
+      if (match6) return "#" + match6[1].toUpperCase();
+      return fallback;
+    }
+
+    function loadLocalConfig(userId = currentUser?.id) {
+      try {
+        const raw = localStorage.getItem(getUserScopedKey(BASE_SETTINGS_KEY, userId));
+        if (!raw) return createFreshDefaultConfig();
+        const parsed = JSON.parse(raw);
+        return {
+          ...createFreshDefaultConfig(),
+          ...parsed,
+          packages: Array.isArray(parsed.packages) && parsed.packages.length ? parsed.packages : createFreshDefaultConfig().packages,
+          customPresets: parsed.customPresets && typeof parsed.customPresets === "object" ? parsed.customPresets : {},
+          publicSlug: cleanSlug(parsed.publicSlug || "")
+        };
+      } catch {
+        return createFreshDefaultConfig();
+      }
+    }
+
+    function saveLocalConfig(nextCfg, userId = currentUser?.id) {
+      cfg = {
+        ...createFreshDefaultConfig(),
+        ...nextCfg,
+        packages: Array.isArray(nextCfg?.packages) && nextCfg.packages.length ? nextCfg.packages : createFreshDefaultConfig().packages,
+        customPresets: nextCfg?.customPresets && typeof nextCfg.customPresets === "object" ? nextCfg.customPresets : {},
+        publicSlug: cleanSlug(nextCfg?.publicSlug || "")
+      };
+      try {
+        localStorage.setItem(getUserScopedKey(BASE_SETTINGS_KEY, userId), JSON.stringify(cfg));
+      } catch {}
+    }
+
+    function getWaUrl(rawInput) {
+      const raw = (rawInput !== undefined ? rawInput : cfg.waInput || "").trim();
+      if (!raw) return "";
+      if (/^https?:\/\//i.test(raw)) return raw;
+      const d = raw.replace(/\D/g, "");
+      if (d.length >= 10 && d.length <= 11) return `https://wa.me/55${d}`;
+      if (d.length >= 12) return `https://wa.me/${d}`;
+      return "";
+    }
+
+    function getInstaUrl() {
+      const raw = (cfg.instaHandle || "").trim();
+      if (!raw) return "";
+      if (/^https?:\/\//i.test(raw)) return raw;
+      const handle = raw.replace(/^@+/, "").trim();
+      return handle ? `https://instagram.com/${handle}` : "";
+    }
+
+    function isDarkHex(hex) {
+      const norm = normalizeHex(hex, "#F4F7FA").replace("#", "");
+      const r = parseInt(norm.slice(0, 2), 16);
+      const g = parseInt(norm.slice(2, 4), 16);
+      const b = parseInt(norm.slice(4, 6), 16);
+      return (r * 299 + g * 587 + b * 114) / 1000 < 135;
+    }
+
+    function renderQRCodes(force = false) {
+      const url = getWaUrl();
+      if (!url) {
+        $("qrConfiguredBox").classList.add("hidden");
+        $("qrUnconfiguredBox").classList.remove("hidden");
+        lastWaSignature = "";
+        return;
+      }
+      $("qrConfiguredBox").classList.remove("hidden");
+      $("qrUnconfiguredBox").classList.add("hidden");
+      const dark = normalizeHex(cfg.colorNavy, "#1F374F");
+      const sig = `${url}|${dark}`;
+      if (!force && sig === lastWaSignature) return;
+      lastWaSignature = sig;
+
+      ["qrcodeSide", "qrcodeModal"].forEach((id, idx) => {
+        const el = $(id);
+        if (!el) return;
+        el.innerHTML = "";
+        if (typeof QRCode !== "undefined") {
+          new QRCode(el, {
+            text: url,
+            width: idx ? 220 : 160,
+            height: idx ? 220 : 160,
+            colorDark: dark,
+            colorLight: "#FFFFFF",
+            correctLevel: QRCode.CorrectLevel.H
+          });
+        }
+      });
+      $("mainWaLink").href = url;
+      $("modalWaLink").href = url;
+    }
+
+    function renderPackagesAndSummary() {
+      $("pacotesEnabledBox").classList.toggle("hidden", !cfg.pkgEnabled);
+      $("pacotesDisabledBox").classList.toggle("hidden", !!cfg.pkgEnabled);
+      const pkgs = getActivePkgs();
+      if (selectedPkgIndex < 0 || selectedPkgIndex >= pkgs.length) selectedPkgIndex = 0;
+
+      $("pkgGrid").innerHTML = pkgs.map((p, i) => `
+        <div class="pkg-card ${i === selectedPkgIndex ? "selected" : ""}" onclick="selectPkg(${i})">
+          <div class="pkg-h">${esc(p.hours)}</div>
+          <div class="pkg-p">R$ ${esc(cleanPrice(p.price))}</div>
+          <div class="pkg-d">${esc(p.desc || "")}</div>
+        </div>
+      `).join("");
+
+      const ap = pkgs[selectedPkgIndex] || pkgs[0];
+      $("selectedTitle").textContent = ap.title || `Pacote - ${ap.hours}`;
+      $("selectedDesc").textContent = ap.desc || "";
+      $("selectedPrice").textContent = `R$ ${cleanPrice(ap.price)}`;
+    }
+
+    function renderAvulsoSection() {
+      $("avulsoEnabledBox").classList.toggle("hidden", !cfg.avulsoEnabled);
+      $("avulsoDisabledBox").classList.toggle("hidden", !!cfg.avulsoEnabled);
+      $("avulsoUnitPrice").textContent = `R$ ${cleanPrice(cfg.avulsoPrice || "0,00")}`;
+      $("boxAvulsoFacial").classList.toggle("hidden", !cfg.facialEnabled);
+      $("facialPrice").textContent = `R$ ${cleanPrice(cfg.facialPrice || "0,00")}`;
+
+      if (!cfg.facialEnabled) selectedAvulso = "unit";
+      $("boxAvulsoUnit").classList.toggle("selected", selectedAvulso === "unit");
+      $("boxAvulsoFacial").classList.toggle("selected", selectedAvulso === "facial");
+
+      const banUrl = (cfg.banlekUrl || "").trim();
+      const bEl = $("banlekLink");
+      bEl.href = banUrl || "#";
+      bEl.classList.toggle("hidden", !banUrl);
+
+      const pLbl = (cfg.portfolioLabel || "Portfólio").trim() || "Portfólio";
+      const pUrl = (cfg.portfolioUrl || "").trim();
+      ["portfolioBtnPacote", "portfolioBtnAvulso"].forEach(id => {
+        const b = $(id);
+        b.textContent = pLbl;
+        b.href = pUrl || "#";
+        b.classList.toggle("hidden", !cfg.portfolioEnabled || !pUrl);
+      });
+    }
+
+    function renderThemeAndLinks() {
+      const r = document.documentElement.style;
+      const navy = normalizeHex(cfg.colorNavy, "#1F374F");
+      const blue = normalizeHex(cfg.colorBlue, "#21558D");
+      const cyan = normalizeHex(cfg.colorCyan, "#41C4F4");
+      const bg = normalizeHex(cfg.colorBg, "#F4F7FA");
+      const dark = isDarkHex(bg);
+
+      r.setProperty("--navy", navy);
+      r.setProperty("--blue", blue);
+      r.setProperty("--cyan", cyan);
+      r.setProperty("--bg", bg);
+      r.setProperty("--card", bg.toLowerCase() === "#f4f7fa" ? "#FFFFFF" : bg);
+      r.setProperty("--ink", dark ? "#F4F7FA" : "#1F374F");
+      r.setProperty("--muted", dark ? "#CBD6E2" : "#5A6B7C");
+
+      const isLogged = !!currentUser?.email;
+      $("headerTitle").textContent = isLogged
+        ? (cfg.headerTitle || cfg.profileName || "Área do Fotógrafo")
+        : "Área do Fotógrafo";
+      $("headerSubtitle").textContent = isLogged
+        ? (cfg.headerSubtitle || "Iago Queiroz Fotografia")
+        : "Iago Queiroz Fotografia";
+
+      const iUrl = getInstaUrl();
+      const rawInsta = (cfg.instaHandle || "").trim();
+      const socialBox = $("footerSocialBox");
+      const fLink = $("footerInstaLink");
+
+      if (isLogged && rawInsta && iUrl) {
+        socialBox.classList.remove("hidden");
+        fLink.href = iUrl;
+        fLink.textContent = /^https?:\/\//i.test(rawInsta)
+          ? rawInsta
+          : (rawInsta.startsWith("@") ? rawInsta : `@${rawInsta}`);
+      } else {
+        socialBox.classList.add("hidden");
+        fLink.removeAttribute("href");
+        fLink.textContent = "";
+      }
+
+      renderQRCodes();
+    }
+
+    function applyConfigToUI(syncInputs = false) {
+      renderThemeAndLinks();
+      renderPackagesAndSummary();
+      renderAvulsoSection();
+      if (syncInputs) populateOptionInputs();
+    }
+
+    function selectPkg(i) {
+      selectedPkgIndex = i;
+      renderPackagesAndSummary();
+    }
+
+    function selectAvulsoType(type) {
+      selectedAvulso = type;
+      renderAvulsoSection();
+    }
+
+    function renderPresetButtons() {
+      const all = { ...BUILTIN_PRESETS, ...(cfg.customPresets || {}) };
+      $("presetButtonsRow").innerHTML = Object.keys(all).map(k => `
+        <button type="button" class="preset-chip" onclick="applyPreset('${esc(k)}')">${esc(k)}</button>
+      `).join("");
+    }
+
+    function applyPreset(name) {
+      const all = { ...BUILTIN_PRESETS, ...(cfg.customPresets || {}) };
+      if (!all[name]) return;
+      renderPkgEditRows(all[name]);
+      $("cfgFeedback").textContent = `Modelo "${name}" carregado. Clique em Salvar Configurações.`;
+    }
+
+    async function saveCustomPreset() {
+      const name = $("newPresetName").value.trim();
+      if (!name) {
+        $("cfgFeedback").textContent = "Digite um nome para o modelo.";
+        return;
+      }
+      const custom = { ...(cfg.customPresets || {}), [name]: collectPkgRowsFromForm() };
+      $("newPresetName").value = "";
+      const res = await persistConfigCloud({ ...cfg, customPresets: custom });
+      renderPresetButtons();
+      $("cfgFeedback").textContent = res.ok
+        ? `Modelo "${name}" salvo na sua conta.`
+        : `Salvo localmente (${res.reason}).`;
+    }
+
+    function updateClientLinkPreview() {
+      const slug = cleanSlug($("cfgPublicSlug")?.value || cfg.publicSlug);
+      if ($("clientLinkPreview")) {
+        $("clientLinkPreview").textContent = slug ? `cliente.html?p=${slug}` : "cliente.html?p=(defina seu slug)";
+      }
+    }
+
+    function populateOptionInputs() {
+      $("cfgPkgEnabled").checked = !!cfg.pkgEnabled;
+      $("cfgWaNumber").value = cfg.waInput || "";
+      $("cfgAvulsoEnabled").checked = !!cfg.avulsoEnabled;
+      $("cfgAvulsoPrice").value = cleanPrice(cfg.avulsoPrice || "0,00");
+      $("cfgFacialEnabled").checked = !!cfg.facialEnabled;
+      $("cfgFacialPrice").value = cleanPrice(cfg.facialPrice || "0,00");
+      $("cfgBanlekUrl").value = cfg.banlekUrl || "";
+      $("cfgPortfolioEnabled").checked = !!cfg.portfolioEnabled;
+      $("cfgPortfolioLabel").value = cfg.portfolioLabel || "Portfólio";
+      $("cfgPortfolioUrl").value = cfg.portfolioUrl || "";
+      $("cfgColorNavy").value = normalizeHex(cfg.colorNavy, "#1F374F");
+      $("cfgColorBlue").value = normalizeHex(cfg.colorBlue, "#21558D");
+      $("cfgColorCyan").value = normalizeHex(cfg.colorCyan, "#41C4F4");
+      $("cfgColorBg").value = normalizeHex(cfg.colorBg, "#F4F7FA");
+      $("cfgPublicSlug").value = cleanSlug(cfg.publicSlug);
+      $("cfgInstaHandle").value = cfg.instaHandle || "";
+      $("accProfileName").value = cfg.profileName || "";
+      $("accHeaderTitle").value = cfg.headerTitle || "";
+      $("accHeaderSub").value = cfg.headerSubtitle || "";
+      updateClientLinkPreview();
+      renderPresetButtons();
+      renderPkgEditRows(getActivePkgs());
+    }
+
+    function renderPkgEditRows(list) {
+      $("cfgPkgRows").innerHTML = list.map((p, i) => `
+        <div class="pkg-edit-card">
+          <div class="pkg-edit-top">
+            <input type="text" class="pkg-h-in" value="${esc(p.hours)}" placeholder="1h" />
+            <input type="text" class="pkg-p-in" value="${esc(cleanPrice(p.price))}" placeholder="0,00" />
+            <button type="button" class="mini-btn mini-del" onclick="removePkgRow(${i})">X</button>
+          </div>
+          <input type="text" class="pkg-d-in" value="${esc(p.desc || "")}" placeholder="Descrição do pacote" />
+        </div>
+      `).join("");
+    }
+
+    function collectPkgRowsFromForm() {
+      const h = document.querySelectorAll(".pkg-h-in");
+      const p = document.querySelectorAll(".pkg-p-in");
+      const d = document.querySelectorAll(".pkg-d-in");
+      const rows = [];
+      for (let i = 0; i < h.length; i++) {
+        const hrs = h[i].value.trim();
+        const prc = cleanPrice(p[i]?.value);
+        const dsc = d[i]?.value.trim() || "";
+        if (hrs) {
+          rows.push({ hours: hrs, price: prc, title: `Pacote - ${hrs}`, desc: dsc });
+        }
+      }
+      return rows.length ? rows : createFreshDefaultConfig().packages;
+    }
+
+    function addPkgRow() {
+      const c = collectPkgRowsFromForm();
+      c.push({ hours: "3h", price: "0,00", title: "Pacote - 3h", desc: "" });
+      renderPkgEditRows(c);
+    }
+
+    function removePkgRow(idx) {
+      const c = collectPkgRowsFromForm().filter((_, i) => i !== idx);
+      renderPkgEditRows(c.length ? c : createFreshDefaultConfig().packages);
+    }
+
+    async function persistConfigCloud(nextCfg, userId = currentUser?.id) {
+      saveLocalConfig(nextCfg, userId);
+      applyConfigToUI(false);
+
+      if (!sb) return { ok: false, reason: "Supabase não carregado" };
+      if (!userId) return { ok: false, reason: "faça login na conta do fotógrafo para sincronizar" };
+
+      const slugToSave = cleanSlug(cfg.publicSlug) || null;
+      const payload = {
+        user_id: userId,
+        public_slug: slugToSave,
+        config: cfg,
+        updated_at: new Date().toISOString()
+      };
+
+      let { error } = await sb.from(CONFIG_TABLE).upsert(payload, { onConflict: "user_id" });
+      if (error && /public_slug/i.test(error.message || "")) {
+        const fallback = await sb.from(CONFIG_TABLE).upsert(
+          { user_id: userId, config: cfg, updated_at: payload.updated_at },
+          { onConflict: "user_id" }
+        );
+        error = fallback.error;
+      }
+
+      updateSyncBadge();
+      return error ? { ok: false, reason: error.message } : { ok: true, reason: "" };
+    }
+
+    async function saveSettings() {
+      const res = await persistConfigCloud({
+        ...cfg,
+        publicSlug: cleanSlug($("cfgPublicSlug").value),
+        pkgEnabled: $("cfgPkgEnabled").checked,
+        packages: collectPkgRowsFromForm(),
+        waInput: $("cfgWaNumber").value.trim(),
+        avulsoEnabled: $("cfgAvulsoEnabled").checked,
+        avulsoPrice: cleanPrice($("cfgAvulsoPrice").value || "0,00"),
+        facialEnabled: $("cfgFacialEnabled").checked,
+        facialPrice: cleanPrice($("cfgFacialPrice").value || "0,00"),
+        banlekUrl: $("cfgBanlekUrl").value.trim(),
+        portfolioEnabled: $("cfgPortfolioEnabled").checked,
+        portfolioLabel: $("cfgPortfolioLabel").value.trim() || "Portfólio",
+        portfolioUrl: $("cfgPortfolioUrl").value.trim(),
+        colorNavy: normalizeHex($("cfgColorNavy").value, "#1F374F"),
+        colorBlue: normalizeHex($("cfgColorBlue").value, "#21558D"),
+        colorCyan: normalizeHex($("cfgColorCyan").value, "#41C4F4"),
+        colorBg: normalizeHex($("cfgColorBg").value, "#F4F7FA")
+      });
+      updateClientLinkPreview();
+      $("cfgFeedback").textContent = res.ok
+        ? "Configurações salvas na sua conta."
+        : `Salvo localmente (${res.reason}).`;
+    }
+
+    async function resetSettings() {
+      selectedPkgIndex = 0;
+      const fresh = createFreshDefaultConfig();
+      const res = await persistConfigCloud(fresh);
+      populateOptionInputs();
+      $("cfgFeedback").textContent = res.ok
+        ? "Dados da conta resetados."
+        : `Resetado localmente (${res.reason}).`;
+    }
+
+    async function saveSocialOnly() {
+      const res = await persistConfigCloud({ ...cfg, instaHandle: $("cfgInstaHandle").value.trim() });
+      $("socialFeedback").textContent = res.ok
+        ? "Instagram salvo na sua conta."
+        : `Salvo localmente (${res.reason}).`;
+    }
+
+    function shareInstagram() {
+      const u = getInstaUrl();
+      if (!u) {
+        $("socialFeedback").textContent = "Cadastre seu @ ou link do Instagram primeiro.";
+        return;
+      }
+      copyText(u);
+      openSameTab(u);
+    }
+
+    function shareWhatsAppSocial() {
+      const w = getWaUrl();
+      if (!w) {
+        $("socialFeedback").textContent = "Cadastre seu WhatsApp em Configurações primeiro.";
+        return;
+      }
+      const m = `${cfg.headerTitle || cfg.profileName || "Fotógrafo"}: ${w}`;
+      copyText(m);
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(m)}`, "_blank", "noopener,noreferrer");
+    }
+
+    async function saveAccountDetails() {
+      const res = await persistConfigCloud({
+        ...cfg,
+        profileName: $("accProfileName").value.trim(),
+        headerTitle: $("accHeaderTitle").value.trim() || "Área do Fotógrafo",
+        headerSubtitle: $("accHeaderSub").value.trim() || "Iago Queiroz Fotografia"
+      });
+      $("accFeedback").textContent = res.ok
+        ? "Dados da conta salvos."
+        : `Salvo localmente (${res.reason}).`;
+    }
+
+    async function sendCeoFeedback(e) {
+      e.preventDefault();
+      const type = $("fbType").value;
+      const msg = $("fbMessage").value.trim();
+      const fb = $("fbFeedback");
+      if (!msg) return;
+
+      const author = cfg.profileName || "Fotógrafo";
+      const email = currentUser?.email || "não logado";
+      let cloudFailed = false;
+
+      if (sb) {
+        const { error } = await sb.from(FEEDBACK_TABLE).insert({
+          id: makeUuid(),
+          user_id: currentUser?.id || null,
+          author_name: author,
+          author_email: email,
+          category: type,
+          message: msg
+        });
+        if (error) cloudFailed = true;
+      }
+
+      const text = `FEEDBACK SITE (${type.toUpperCase()})\nFotógrafo: ${author} (${email})\nMensagem: ${msg}`;
+      copyText(text);
+      $("fbMessage").value = "";
+      fb.textContent = cloudFailed
+        ? "Abrindo WhatsApp (registro na nuvem indisponível)..."
+        : "Feedback registrado. Abrindo WhatsApp...";
+
+      const waTarget = CEO_WHATSAPP
+        ? `https://wa.me/${CEO_WHATSAPP}?text=${encodeURIComponent(text)}`
+        : `${CEO_WA_LINK}?text=${encodeURIComponent(text)}`;
+      openSameTab(waTarget);
+    }
+
+    function updateSyncBadge(customText = "") {
+      if (customText) {
+        $("syncBadge").textContent = customText;
+        return;
+      }
+      $("syncBadge").textContent = currentUser?.email ? "Sincronizado na nuvem" : "Armazenamento local";
+    }
+
+    function openDrawer() {
+      if (!currentUser) return;
+      $("menuDrawer").classList.add("open");
+      $("drawerOverlay").classList.add("open");
+    }
+
+    function closeDrawer() {
+      $("menuDrawer").classList.remove("open");
+      $("drawerOverlay").classList.remove("open");
+    }
+
+    function openOptionModal(sec) {
+      if (!currentUser) return;
+      const targetSec = $(sec);
+      if (!targetSec) return;
+      closeDrawer();
+      document.querySelectorAll(".opt-sec").forEach(s => s.classList.add("hidden"));
+      document.querySelectorAll(".drawer-item").forEach(b => b.classList.toggle("active", b.dataset.section === sec));
+      if (sec === "secConfig") populateOptionInputs();
+      targetSec.classList.remove("hidden");
+      openModal("optionsModal");
+    }
+
+    function closeRecoveryBox() {
+      isRecoveryMode = false;
+      $("gateRecoveryBox").classList.add("hidden");
+      $("gateNewPass").value = "";
+    }
+
+    function syncGateAndWorkspace() {
+      const logged = !!currentUser?.email && !isRecoveryMode;
+      $("authGateSection").classList.toggle("hidden", logged);
+      $("mainWorkspace").classList.toggle("hidden", !logged);
+      $("headerMenuBtn").classList.toggle("hidden", !logged);
+      $("drawerConnectedEmail").classList.toggle("hidden", !logged);
+      $("drawerConnectedEmailText").textContent = logged ? currentUser.email : "";
+      updateSyncBadge();
+      if (!logged) closeDrawer();
+      renderThemeAndLinks();
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      $("copyrightYear").textContent = String(Math.max(2026, new Date().getFullYear()));
+      $("cfgPublicSlug")?.addEventListener("input", updateClientLinkPreview);
+      clientsCache = getLocalClients(null);
+      syncGateAndWorkspace();
+      applyConfigToUI(true);
+      renderClients();
+      await initSession();
+    });
+
+    async function initSession() {
+      syncGateAndWorkspace();
+      if (!sb) return;
+
+      sb.auth.onAuthStateChange(async (ev, ses) => {
+        const nextUser = ses?.user || null;
+        if (ev === "PASSWORD_RECOVERY") {
+          isRecoveryMode = true;
+          currentUser = nextUser;
+          syncGateAndWorkspace();
+          $("gateRecoveryBox").classList.remove("hidden");
+          $("gateFeedback").textContent = "Digite sua nova senha abaixo.";
+          return;
+        }
+
+        if (ev === "SIGNED_OUT") {
+          isRecoveryMode = false;
+          currentUser = null;
+          clientsCache = [];
+          cfg = createFreshDefaultConfig();
+          syncGateAndWorkspace();
+          applyConfigToUI(true);
+          renderClients();
+          return;
+        }
+
+        currentUser = nextUser;
+        if (!isRecoveryMode) {
+          syncGateAndWorkspace();
+        }
+      });
+
+      const { data } = await sb.auth.getSession();
+      currentUser = data?.session?.user || null;
+      syncGateAndWorkspace();
+      if (currentUser && !isRecoveryMode) {
+        cfg = loadLocalConfig(currentUser.id);
+        clientsCache = getLocalClients(currentUser.id);
+        applyConfigToUI(true);
+        renderClients();
+        await pullCloud();
+      }
+    }
+
+    async function loginProfile(e) {
+      e.preventDefault();
+      const fb = $("gateFeedback");
+      if (!sb) {
+        fb.textContent = "Configure o Supabase no código.";
+        return;
+      }
+      isRecoveryMode = false;
+      fb.textContent = "Entrando na conta...";
+
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: $("gateEmail").value.trim(),
+        password: $("gatePass").value
+      });
+
+      if (error) {
+        fb.textContent = error.message;
+        return;
+      }
+
+      currentUser = data.user;
+      $("gatePass").value = "";
+      fb.textContent = "";
+      cfg = loadLocalConfig(currentUser.id);
+      clientsCache = getLocalClients(currentUser.id);
+      syncGateAndWorkspace();
+      applyConfigToUI(true);
+      renderClients();
+      await pullCloud();
+      populateOptionInputs();
+    }
+
+    async function registerFromGate() {
+      const fb = $("gateFeedback");
+      if (!sb) {
+        fb.textContent = "Configure o Supabase no código.";
+        return;
+      }
+      const email = $("gateEmail").value.trim();
+      const password = $("gatePass").value;
+      if (!email || password.length < 6) {
+        fb.textContent = "Informe seu e-mail e uma senha com pelo menos 6 caracteres.";
+        return;
+      }
+
+      isRecoveryMode = false;
+      fb.textContent = "Criando conta do fotógrafo...";
+
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) {
+        fb.textContent = error.message;
+        return;
+      }
+
+      if (data.session?.user) {
+        currentUser = data.session.user;
+        $("gatePass").value = "";
+        fb.textContent = "";
+        const freshCfg = createFreshDefaultConfig();
+        clientsCache = [];
+        saveLocalClients([], currentUser.id);
+        syncGateAndWorkspace();
+        await persistConfigCloud(freshCfg, currentUser.id);
+        await pullCloud();
+        populateOptionInputs();
+        openOptionModal("secConfig");
+        $("cfgFeedback").textContent = "Conta criada! Preencha seu WhatsApp, pacotes, Banlek, Pixieset e @ do Instagram.";
+      } else {
+        fb.textContent = "Conta criada. Confirme seu e-mail para acessar o painel.";
+      }
+    }
+
+    async function resetPasswordFromGate() {
+      const fb = $("gateFeedback");
+      const email = $("gateEmail").value.trim();
+      if (!sb) {
+        fb.textContent = "Configure o Supabase no código.";
+        return;
+      }
+      if (!email) {
+        fb.textContent = "Digite seu e-mail acima primeiro.";
+        return;
+      }
+      const redirectUrl = `${window.location.origin}${window.location.pathname}`;
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: redirectUrl });
+      fb.textContent = error ? error.message : "E-mail de recuperação enviado.";
+    }
+
+    async function updateRecoveredPassword(_source = "gate") {
+      const fb = $("gateFeedback");
+      const p = $("gateNewPass").value;
+      if (!sb) {
+        fb.textContent = "Configure o Supabase no código.";
+        return;
+      }
+      if (p.length < 6) {
+        fb.textContent = "Mínimo 6 caracteres.";
+        return;
+      }
+      const { error } = await sb.auth.updateUser({ password: p });
+      if (error) {
+        fb.textContent = error.message;
+        return;
+      }
+      closeRecoveryBox();
+      syncGateAndWorkspace();
+      fb.textContent = "Senha atualizada com sucesso.";
+    }
+
+    async function logoutProfile() {
+      const prevUserId = currentUser?.id;
+      if (sb) {
+        await sb.auth.signOut();
+      }
+      if (prevUserId) {
+        try {
+          localStorage.removeItem(getUserScopedKey(BASE_SETTINGS_KEY, prevUserId));
+          localStorage.removeItem(getUserScopedKey(BASE_CLIENTS_KEY, prevUserId));
+        } catch {}
+      }
+      isRecoveryMode = false;
+      currentUser = null;
+      clientsCache = [];
+      cfg = createFreshDefaultConfig();
+      syncGateAndWorkspace();
+      applyConfigToUI(true);
+      renderClients();
+      $("gateFeedback").textContent = "Você saiu da conta. Faça login para acessar novamente.";
+    }
+
+    async function switchAccount() {
+      await logoutProfile();
+      $("gateEmail").value = "";
+      $("gatePass").value = "";
+      closeRecoveryBox();
+      $("gateFeedback").textContent = "Entre com outra conta de fotógrafo.";
+    }
+
+    async function pullCloud() {
+      if (!sb || !currentUser) return;
+      const uid = currentUser.id;
+
+      const { data: cr, error: ce } = await sb
+        .from(CONFIG_TABLE)
+        .select("config,public_slug")
+        .eq("user_id", uid)
+        .maybeSingle();
+
+      if (ce) {
+        updateSyncBadge("Erro ao carregar config");
+      } else if (cr?.config) {
+        saveLocalConfig({ ...cr.config, publicSlug: cr.public_slug || cr.config.publicSlug || "" }, uid);
+        applyConfigToUI(true);
+      } else {
+        await persistConfigCloud(cfg, uid);
+      }
+
+      const { data, error } = await sb
+        .from(CLIENTS_TABLE)
+        .select("*")
+        .eq("user_id", uid)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        updateSyncBadge("Erro ao carregar clientes");
+        return;
+      }
+
+      if (data) {
+        const localMap = Object.fromEntries(getLocalClients(uid).map(x => [String(x.id), x.status]));
+        clientsCache = data.map(r => ({
+          id: r.id,
+          name: r.name,
+          birthday: r.birthday,
+          time: r.time,
+          contact: r.contact,
+          packageTitle: r.package_title,
+          packagePrice: cleanPrice(r.package_price),
+          status: r.status || localMap[String(r.id)] || "Aguardando confirmação"
+        }));
+        saveLocalClients(clientsCache, uid);
+        renderClients();
+        updateSyncBadge();
+      }
+    }
+
+    function setTab(t) {
+      ["pacote", "avulso", "clientes"].forEach(k => {
+        $("tab" + k[0].toUpperCase() + k.slice(1)).classList.toggle("active", k === t);
+        $(k + "Section").classList.toggle("hidden", k !== t);
+      });
+      if (t === "clientes") {
+        renderClients();
+        if (currentUser) pullCloud();
+      }
+    }
+
+    function openModal(id) {
+      if (id === "clientModal") $("clientFeedback").textContent = "";
+      $(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      $(id).classList.remove("open");
+    }
+
+    function closeBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function getLocalClients(userId = currentUser?.id) {
+      try {
+        return JSON.parse(localStorage.getItem(getUserScopedKey(BASE_CLIENTS_KEY, userId)) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalClients(list, userId = currentUser?.id) {
+      try {
+        localStorage.setItem(getUserScopedKey(BASE_CLIENTS_KEY, userId), JSON.stringify(list));
+      } catch {}
+      $("savedCount").textContent = String(list.length);
+    }
+
+    function fmtDate(d) {
+      const p = String(d || "").split("-");
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : d;
+    }
+
+    function collectClient() {
+      const fb = $("clientFeedback");
+      const name = $("cName").value.trim();
+      const birthday = $("cBday").value;
+      const time = $("cTime").value;
+      const contact = $("cContact").value.trim();
+      if (!name || !birthday || !time || !contact) {
+        fb.textContent = "Preencha todos os campos.";
+        return null;
+      }
+      fb.textContent = "";
+      const pkgs = getActivePkgs();
+      const pkg = pkgs[selectedPkgIndex] || pkgs[0];
+      return {
+        id: makeUuid(),
+        name,
+        birthday,
+        time,
+        contact,
+        packageTitle: pkg.title || `Pacote - ${pkg.hours}`,
+        packagePrice: cleanPrice(pkg.price),
+        status: "Aguardando confirmação"
+      };
+    }
+
+    async function persistClient(c) {
+      const uid = currentUser?.id || null;
+      clientsCache.unshift(c);
+      saveLocalClients(clientsCache, uid);
+      $("clientForm").reset();
+      closeModal("clientModal");
+      renderClients();
+
+      if (sb && currentUser) {
+        const { error } = await sb.from(CLIENTS_TABLE).insert({
+          id: c.id,
+          user_id: currentUser.id,
+          name: c.name,
+          birthday: c.birthday,
+          time: c.time,
+          contact: c.contact,
+          package_title: c.packageTitle,
+          package_price: c.packagePrice,
+          status: c.status
+        });
+        if (error) {
+          updateSyncBadge("Erro ao sincronizar na nuvem");
+        } else {
+          updateSyncBadge();
+        }
+      }
+    }
+
+    async function updateClientStatus(id, status) {
+      const item = clientsCache.find(x => String(x.id) === String(id));
+      if (!item) return;
+      item.status = status;
+      saveLocalClients(clientsCache, currentUser?.id || null);
+
+      if (sb && currentUser) {
+        const { error } = await sb
+          .from(CLIENTS_TABLE)
+          .update({ status })
+          .eq("id", id)
+          .eq("user_id", currentUser.id);
+        if (error) {
+          updateSyncBadge("Erro ao atualizar status na nuvem");
+        } else {
+          updateSyncBadge();
+        }
+      }
+    }
+
+    async function saveClientData(e) {
+      e.preventDefault();
+      const c = collectClient();
+      if (c) {
+        await persistClient(c);
+        setTab("clientes");
+      }
+    }
+
+    function buildMsg(c) {
+      return [
+        `Nome: ${c.name}`,
+        `Data: ${fmtDate(c.birthday)}`,
+        `Horário: ${c.time}`,
+        `Pacote: ${c.packageTitle} (R$ ${cleanPrice(c.packagePrice)})`,
+        `Status: ${c.status || "Aguardando confirmação"}`
+      ].join("\n\n");
+    }
+
+    function normPhone(r) {
+      const d = String(r || "").replace(/\D/g, "");
+      if (d.length >= 10 && d.length <= 11) return "55" + d;
+      if (d.length >= 12) return d;
+      return "";
+    }
+
+    function sendWa(p, m) {
+      copyText(m);
+      const target = p
+        ? `https://wa.me/${p}?text=${encodeURIComponent(m)}`
+        : `https://api.whatsapp.com/send?text=${encodeURIComponent(m)}`;
+      window.open(target, "_blank", "noopener,noreferrer");
+    }
+
+    async function saveAndSendWhatsApp() {
+      const c = collectClient();
+      if (!c) return;
+      const msg = buildMsg(c);
+      const phone = normPhone(cfg.waInput);
+      await persistClient(c);
+      sendWa(phone, msg);
+    }
+
+    function callWa(id) {
+      const c = clientsCache.find(x => String(x.id) === String(id));
+      if (c) sendWa(normPhone(c.contact), buildMsg(c));
+    }
+
+    async function deleteClient(id) {
+      clientsCache = clientsCache.filter(x => String(x.id) !== String(id));
+      saveLocalClients(clientsCache, currentUser?.id || null);
+      renderClients();
+
+      if (sb && currentUser) {
+        const { error } = await sb
+          .from(CLIENTS_TABLE)
+          .delete()
+          .eq("id", id)
+          .eq("user_id", currentUser.id);
+        if (error) {
+          updateSyncBadge("Erro ao excluir na nuvem");
+        } else {
+          updateSyncBadge();
+        }
+      }
+    }
+
+    function renderClients() {
+      $("savedCount").textContent = String(clientsCache.length);
+      const q = ($("clientSearchInput")?.value || "").trim().toLowerCase();
+      const st = $("clientStatusFilter")?.value || "Todos";
+
+      const list = clientsCache.filter(c => {
+        const curSt = c.status || "Aguardando confirmação";
+        const okSt = st === "Todos" || curSt === st;
+        const okQ = !q || [c.name, c.contact, fmtDate(c.birthday), c.time, c.packageTitle]
+          .join(" ")
+          .toLowerCase()
+          .includes(q);
+        return okSt && okQ;
+      });
+
+      $("clientsList").innerHTML = list.length
+        ? list.map(c => {
+            const curSt = c.status || "Aguardando confirmação";
+            return `
+              <div class="client-item">
+                <div class="client-meta">
+                  <strong>${esc(c.name)}</strong>
+                  <p>Data: ${fmtDate(c.birthday)} | Horário: ${esc(c.time)} | Contato: ${esc(c.contact)}</p>
+                  <p>${esc(c.packageTitle)} - R$ ${esc(cleanPrice(c.packagePrice))}</p>
+                  <select class="status-sel" onchange="updateClientStatus('${esc(c.id)}',this.value)">
+                    <option ${curSt === "Aguardando confirmação" ? "selected" : ""}>Aguardando confirmação</option>
+                    <option ${curSt === "Ensaio feito" ? "selected" : ""}>Ensaio feito</option>
+                    <option ${curSt === "Fotos entregues" ? "selected" : ""}>Fotos entregues</option>
+                  </select>
+                </div>
+                <div class="client-acts">
+                  <button type="button" class="mini-btn mini-wa" onclick="callWa('${esc(c.id)}')">Chamar</button>
+                  <button type="button" class="mini-btn mini-del" onclick="deleteClient('${esc(c.id)}')">X</button>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="empty">Nenhum cliente encontrado.</div>`;
+    }
+  </script>
+</body>
+</html>

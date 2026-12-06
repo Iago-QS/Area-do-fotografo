@@ -216,6 +216,12 @@
     .feedback{font-size:.8rem;font-weight:600;color:#21558D;margin:8px 0;min-height:16px;word-break:break-word}
     .qr-m-box{margin:12px auto;padding:12px;border:3px solid var(--cyan);border-radius:14px;display:inline-block;background:#FFF}
     .slug-box{background:#EAF4FC;border:1.5px solid #BCE0FA;border-radius:10px;padding:10px;font-size:.78rem;color:#1F374F;margin-top:8px;word-break:break-all}
+
+    .profile-icon-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+    .profile-icon-preview{width:46px;height:46px;border-radius:50%;border:2px solid var(--cyan);background:#EAF4FC;color:var(--navy);display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-weight:700;font-size:.9rem;overflow:hidden;flex-shrink:0}
+    .profile-icon-preview img{width:100%;height:100%;object-fit:cover;display:block}
+    .profile-icon-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
     .slug-box strong{display:block;color:#21558D;margin-bottom:3px;font-size:.72rem;text-transform:uppercase}
 
     .lgpd-box{background:#F0F6FC;border:1px solid #C8DDF0;border-radius:10px;padding:10px 12px;font-size:.76rem;color:#1F374F;margin-bottom:12px}
@@ -519,6 +525,24 @@
           </div>
         </div>
 
+        <div class="cfg-block">
+          <div class="cfg-block-head">
+            <span class="cfg-block-title">Foto de Perfil (Ícone)</span>
+            <button type="button" class="reset-mini-btn" onclick="removeProfileAvatar()">Remover Foto</button>
+          </div>
+          <div class="profile-icon-row">
+            <div class="profile-icon-preview" id="cfgAvatarPreview" aria-label="Prévia da foto de perfil">IQF</div>
+            <div class="profile-icon-actions">
+              <label class="btn btn-pix" style="padding:7px 11px;font-size:.78rem;margin:0;">
+                Escolher Foto
+                <input type="file" id="cfgAvatarFile" accept="image/*" style="display:none;" onchange="handleProfileAvatarFile(event)" />
+              </label>
+              <button type="button" class="btn btn-del" style="padding:7px 11px;font-size:.78rem;" id="btnRemoveAvatar" onclick="removeProfileAvatar()">Remover</button>
+            </div>
+          </div>
+          <p style="font-size:.74rem;color:var(--muted);">Aparece como ícone pequeno aqui nas Configurações e é salva na configuração para a área dos clientes.</p>
+        </div>
+
         <p class="feedback" id="cfgFeedback"></p>
         <div class="actions">
           <button type="button" class="btn btn-save" onclick="saveSettings()">Salvar Configurações</button>
@@ -619,9 +643,9 @@
     <div class="modal version-popup-card" role="dialog" aria-modal="true" aria-labelledby="versionPopupTitle">
       <button type="button" class="close-btn" onclick="closeVersionPopup()" aria-label="Fechar">x</button>
       <span class="version-popup-tag">Atualização do Sistema</span>
-      <h2 id="versionPopupTitle" style="margin-bottom:8px;">Nova Versão atualizada V1.0.2</h2>
+      <h2 id="versionPopupTitle" style="margin-bottom:8px;">Nova Versão atualizada V1.0.3</h2>
       <p style="font-size:.84rem;color:var(--muted);margin-bottom:16px;">
-        O aplicativo foi atualizado com melhorias no salvamento e abertura do Instagram.
+        Adicionamos foto de perfil (ícone) nas Configurações com opção de remover e envio sincronizado para a área dos clientes.
       </p>
       <button type="button" class="btn btn-save" style="width:100%;" onclick="closeVersionPopup()">Continuar</button>
     </div>
@@ -669,7 +693,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "V1.0.2";
+    const APP_VERSION = "V1.0.3";
     const VERSION_SEEN_KEY = "iq_seen_app_version_v1";
     const BASE_CLIENTS_KEY = "iq_clientes_salvos_v3";
     const BASE_SETTINGS_KEY = "iq_config_v3";
@@ -693,7 +717,7 @@
     };
 
     const DEFAULT_CONFIG = {
-      publicSlug: "", profileName: "",
+      publicSlug: "", profileName: "", profileAvatar: "",
       headerTitle: "Área do Fotógrafo", headerSubtitle: "Iago Queiroz Fotografia",
       pkgEnabled: true, packages: BUILTIN_PRESETS["Pacotes"].map(x => ({ ...x })), customPresets: {},
       waInput: "", avulsoEnabled: true, avulsoPrice: "0,00", facialEnabled: true, facialPrice: "0,00",
@@ -1063,6 +1087,94 @@
       if ($("clientLinkPreview")) $("clientLinkPreview").textContent = slug ? `cliente.html?p=${slug}` : "cliente.html?p=(defina seu slug)";
     }
 
+
+    function renderProfileAvatarUI() {
+      const avatar = typeof cfg.profileAvatar === "string" ? cfg.profileAvatar : "";
+      const box = $("cfgAvatarPreview");
+      const remBtn = $("btnRemoveAvatar");
+      if (box) {
+        if (avatar) {
+          box.innerHTML = `<img src="${esc(avatar)}" alt="Foto de perfil" />`;
+        } else {
+          const initials = (cfg.headerTitle || cfg.profileName || "IQF").trim().slice(0, 3).toUpperCase() || "IQF";
+          box.textContent = initials;
+        }
+      }
+      if (remBtn) {
+        remBtn.disabled = !avatar;
+      }
+    }
+
+    function compressAvatarDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Falha ao ler arquivo de imagem."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Imagem inválida ou não suportada."));
+          img.onload = () => {
+            const maxSide = 160;
+            let { width, height } = img;
+            if (width > height && width > maxSide) {
+              height = Math.round((height * maxSide) / width);
+              width = maxSide;
+            } else if (height >= width && height > maxSide) {
+              width = Math.round((width * maxSide) / height);
+              height = maxSide;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, width);
+            canvas.height = Math.max(1, height);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.82));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleProfileAvatarFile(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      if (!file.type || !file.type.startsWith("image/")) {
+        $("cfgFeedback").textContent = "Selecione um arquivo de imagem válido.";
+        event.target.value = "";
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        $("cfgFeedback").textContent = "Escolha uma imagem de até 5 MB.";
+        event.target.value = "";
+        return;
+      }
+      try {
+        const dataUrl = await compressAvatarDataUrl(file);
+        const res = await persistConfigCloud({ ...cfg, profileAvatar: dataUrl });
+        renderProfileAvatarUI();
+        $("cfgFeedback").textContent = res.ok
+          ? "Foto de perfil salva e enviada para a área dos clientes."
+          : `Foto salva localmente (${res.reason}).`;
+      } catch (err) {
+        $("cfgFeedback").textContent = err?.message || "Erro ao processar a foto de perfil.";
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    async function removeProfileAvatar() {
+      if (!cfg.profileAvatar) {
+        renderProfileAvatarUI();
+        $("cfgFeedback").textContent = "Nenhuma foto de perfil definida.";
+        return;
+      }
+      const res = await persistConfigCloud({ ...cfg, profileAvatar: "" });
+      renderProfileAvatarUI();
+      $("cfgFeedback").textContent = res.ok
+        ? "Foto de perfil removida."
+        : `Removida localmente (${res.reason}).`;
+    }
+
     function populateOptionInputs() {
       $("cfgPkgEnabled").checked = !!cfg.pkgEnabled;
       $("cfgWaNumber").value = cfg.waInput || "";
@@ -1079,6 +1191,7 @@
       $("cfgColorCyan").value = normalizeHex(cfg.colorCyan, "#41C4F4");
       $("cfgColorBg").value = normalizeHex(cfg.colorBg, "#F4F7FA");
       $("cfgPublicSlug").value = cleanSlug(cfg.publicSlug);
+      renderProfileAvatarUI();
       $("cfgInstaHandle").value = cfg.instaHandle || "";
       $("accProfileName").value = cfg.profileName || "";
       $("accHeaderTitle").value = cfg.headerTitle || "";
@@ -1129,7 +1242,10 @@
       if (!userId) return { ok: false, reason: "faça login para sincronizar" };
       try {
         await window.fb.setDoc(window.fb.doc(window.fbDb, "perfis_config", userId), {
-          public_slug: cleanSlug(cfg.publicSlug) || null, config: cfg, updated_at: new Date().toISOString()
+          public_slug: cleanSlug(cfg.publicSlug) || null,
+          profile_avatar: cfg.profileAvatar || null,
+          config: cfg,
+          updated_at: new Date().toISOString()
         }, { merge: true });
         updateSyncBadge();
         return { ok: true, reason: "" };
@@ -1449,7 +1565,11 @@
         if (configSnap.exists()) {
           const cr = configSnap.data();
           if (cr?.config) {
-            saveLocalConfig({ ...cr.config, publicSlug: cr.public_slug || cr.config.publicSlug || "" }, uid);
+            saveLocalConfig({
+              ...cr.config,
+              profileAvatar: cr.config.profileAvatar ?? cr.profile_avatar ?? "",
+              publicSlug: cr.public_slug || cr.config.publicSlug || ""
+            }, uid);
             applyConfigToUI(true);
           }
         }

@@ -652,7 +652,7 @@
     </div>
   </div>
     <script>
-    const APP_VERSION = "v1.0.0";
+    const APP_VERSION = "v1.0.1";
     const BASE_CLIENTS_KEY = "iq_clientes_salvos_v3";
     const BASE_SETTINGS_KEY = "iq_config_v3";
     const BASE_ZOOM_KEY = "iq_zoom_v1";
@@ -846,14 +846,21 @@ function createFreshDefaultConfig() {
       const d = raw.replace(/\D/g, "");
       return (d.length >= 10 && d.length <= 11) ? `https://wa.me/55${d}` : (d.length >= 12 ? `https://wa.me/${d}` : "");
     }
-
+<!-- Salvar Instagram-->
     function getInstaUrl() {
-      const raw = (cfg.instaHandle || "").trim();
-      if (!raw) return "";
-      if (/^https?:\/\//i.test(raw)) return sanitizeHttpUrl(raw);
-      const h = raw.replace(/^@+/, "").replace(/[^a-zA-Z0-9._]/g, "").trim();
-      return h ? `https://instagram.com/${h}` : "";
-    }
+  const raw = (cfg.instaHandle || "").trim();
+  if (!raw) return "";
+  if (/^(https?:\/\/)?(www\.)?instagram\.com\//i.test(raw)) {
+    return sanitizeHttpUrl(raw);
+  }
+  const h = raw
+    .replace(/^@+/, "")
+    .replace(/\/+$/, "")
+    .replace(/[^a-zA-Z0-9._-]/g, "")
+    .trim();
+  return h ? `https://instagram.com/${h}` : "";
+}
+
 
     function isDarkHex(hex) {
       const n = normalizeHex(hex, "#F4F7FA").replace("#", "");

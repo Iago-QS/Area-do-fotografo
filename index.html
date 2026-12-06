@@ -108,7 +108,9 @@
     .purpose-list{list-style:none;display:flex;flex-direction:column;gap:9px}
     .purpose-list li{background:rgba(65,196,244,.08);border:1px solid rgba(33,85,141,.14);border-radius:12px;padding:10px 12px;font-size:.82rem}
     .purpose-list li strong{display:block;color:var(--ink);margin-bottom:2px}
-
+  </style>
+</head>
+  <style>
     .wrap{margin:clamp(14px,3vw,24px) auto 0;padding:0 clamp(12px,3vw,18px);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(14px,2.5vw,22px);align-items:start;flex:1}
     @media(max-width:860px){.wrap{grid-template-columns:1fr}}
 
@@ -173,7 +175,8 @@
     .qr-box{background:var(--white);padding:12px;border-radius:var(--r-md);display:inline-block;border:2px solid var(--cyan);margin:6px 0 10px;cursor:pointer;transition:transform .22s;max-width:100%}
     .qr-box:hover{transform:scale(1.03)}
     .qr-hint{font-size:.8rem;color:var(--blue);font-weight:700}
-
+  </style>
+    <style>
     .drawer-overlay,.overlay{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity .22s}
     .drawer-overlay{background:rgba(31,55,79,.65);backdrop-filter:blur(3px);z-index:950}
     .overlay{background:rgba(31,55,79,.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom));z-index:999}
@@ -231,8 +234,7 @@
     .footer-legal button{background:none;border:none;color:var(--blue);font-family:inherit;font-size:.74rem;font-weight:700;text-decoration:underline;cursor:pointer;padding:0 3px}
     .version-pill{display:inline-flex;align-items:center;gap:6px;background:#EAF4FC;border:1px solid #C8E2F8;color:#21558D;border-radius:999px;padding:4px 12px;font-size:.73rem;font-weight:700;margin-top:4px}
   </style>
-</head>
-<body>
+  <body>
   <div id="zoomRoot">
     <header>
       <div class="header-box">
@@ -519,7 +521,7 @@
           <button type="button" class="btn btn-save" onclick="saveSettings()">Salvar Configurações</button>
         </div>
       </div>
-            <div id="secSocial" class="opt-sec hidden">
+                <div id="secSocial" class="opt-sec hidden">
         <h2>Redes Sociais</h2>
         <div class="cfg-block">
           <div class="cfg-block-head">
@@ -680,6 +682,13 @@
       banlekUrl: "", portfolioEnabled: false, portfolioLabel: "Portfólio", portfolioUrl: "",
       instaHandle: "", colorNavy: "#1F374F", colorBlue: "#21558D", colorCyan: "#41C4F4", colorBg: "#F4F7FA"
     };
+function createFreshDefaultConfig() {
+  return {
+    ...DEFAULT_CONFIG,
+    packages: DEFAULT_CONFIG.packages.map(p => ({ ...p })),
+    customPresets: {}
+  };
+}
 
     let currentUser = null, clientsCache = [], cfg = createFreshDefaultConfig();
     let selectedPkgIndex = 0, selectedAvulso = "unit", lastWaSignature = "", currentZoom = 1, pendingConfirm = null;
@@ -687,7 +696,6 @@
 
     const $ = id => document.getElementById(id);
     const esc = t => String(t ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
-    const createFreshDefaultConfig = () => ({ ...DEFAULT_CONFIG, packages: DEFAULT_CONFIG.packages.map(p => ({ ...p })), customPresets: {} });
     const getUserScopedKey = (base, uid = currentUser?.uid) => uid ? `${base}_${uid}` : `${base}_anon`;
 
     function sanitizeHttpUrl(raw) {
@@ -1217,6 +1225,39 @@
       }).catch(() => {});
     }
 
+    let authListenerAttached = false;
+
+    function attachAuthListener() {
+      if (authListenerAttached || !window.fbAuth || !window.fb) return false;
+      authListenerAttached = true;
+      window.fb.onAuthStateChanged(window.fbAuth, async (user) => {
+        currentUser = user || null;
+        if (currentUser) {
+          setZoom(loadSavedZoom(currentUser.uid));
+          cfg = loadLocalConfig(currentUser.uid);
+          clientsCache = getLocalClients(currentUser.uid);
+          syncGateAndWorkspace();
+          applyConfigToUI(true);
+          renderClients();
+          await pullCloud();
+        } else {
+          setZoom(loadSavedZoom(null));
+          clientsCache = [];
+          cfg = createFreshDefaultConfig();
+          syncGateAndWorkspace();
+          applyConfigToUI(true);
+          renderClients();
+        }
+      });
+      return true;
+    }
+
+    window.addEventListener("firebase-ready", () => {
+      if (!attachAuthListener()) {
+        $("gateFeedback").textContent = "Firebase Auth não carregou. Verifique conexão ou configuração.";
+      }
+    });
+
     window.addEventListener("DOMContentLoaded", () => {
       $("appVersionBadge").textContent = APP_VERSION;
       $("copyrightYear").textContent = String(Math.max(2026, new Date().getFullYear()));
@@ -1227,27 +1268,7 @@
       syncGateAndWorkspace();
       applyConfigToUI(true);
       renderClients();
-    });
-
-    window.addEventListener("firebase-ready", () => {
-      if (!window.fbAuth) {
-        $("gateFeedback").textContent = "Firebase Auth não carregou. Verifique conexão ou configuração.";
-        return;
-      }
-      window.fb.onAuthStateChanged(window.fbAuth, async (user) => {
-        currentUser = user || null;
-        if (currentUser) {
-          setZoom(loadSavedZoom(currentUser.uid));
-          cfg = loadLocalConfig(currentUser.uid);
-          clientsCache = getLocalClients(currentUser.uid);
-          syncGateAndWorkspace(); applyConfigToUI(true); renderClients();
-          await pullCloud();
-        } else {
-          setZoom(loadSavedZoom(null));
-          clientsCache = []; cfg = createFreshDefaultConfig();
-          syncGateAndWorkspace(); applyConfigToUI(true); renderClients();
-        }
-      });
+      attachAuthListener();
     });
 
     function validateAuthFields(email, password) {

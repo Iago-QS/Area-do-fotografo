@@ -188,7 +188,10 @@
     .drawer-nav{display:flex;flex-direction:column;gap:8px}
     .drawer-item{text-align:left;padding:11px 13px;border-radius:10px;border:1.5px solid #DCE5EE;background:#F8FBFE;font-family:inherit;font-weight:700;font-size:.86rem;color:#1F374F;cursor:pointer}
     .drawer-item.active{background:#1F374F;color:var(--white);border-color:#41C4F4}
-    .drawer-email-badge{padding:10px 13px;border-radius:10px;border:1.5px solid var(--cyan);background:#EAF4FC;color:#1F374F;font-size:.8rem;font-weight:700;word-break:break-all}
+    .drawer-email-badge{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--cyan);background:#EAF4FC;color:#1F374F;font-size:.8rem;font-weight:700;word-break:break-all}
+    .drawer-avatar{width:38px;height:38px;border-radius:50%;border:2px solid var(--cyan);background:var(--navy);color:var(--white);display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-size:.82rem;font-weight:700;overflow:hidden;flex-shrink:0}
+    .drawer-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+    .drawer-email-meta{min-width:0;flex:1}
     .drawer-email-badge small{display:block;font-size:.68rem;color:#21558D;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px}
 
     .modal{background:var(--white);color:#1F374F;border-radius:var(--r-lg);padding:20px 16px;max-width:520px;width:100%;max-height:88dvh;overflow-y:auto;position:relative}
@@ -409,7 +412,7 @@
         <button type="button" onclick="openLegalModal('pwa')">App Instalável</button>
       </p>
       <div class="version-pill">
-        <span>Versão instalada: <strong id="appVersionBadge">V1.0.2</strong></span>
+        <span>Versão instalada: <strong id="appVersionBadge">V1.0.3</strong></span>
       </div>
     </footer>
   </div>
@@ -423,8 +426,11 @@
     </div>
     <div class="drawer-nav">
       <div class="drawer-email-badge hidden" id="drawerConnectedEmail">
-        <small>Conta conectada</small>
-        <span id="drawerConnectedEmailText"></span>
+        <div class="drawer-avatar" id="drawerAvatarPreview" aria-hidden="true">IQF</div>
+        <div class="drawer-email-meta">
+          <small>Conta conectada</small>
+          <span id="drawerConnectedEmailText"></span>
+        </div>
       </div>
       <button type="button" class="drawer-item" data-section="secConfig" onclick="openOptionModal('secConfig')">Configurações</button>
       <button type="button" class="drawer-item" data-section="secSocial" onclick="openOptionModal('secSocial')">Redes sociais</button>
@@ -527,7 +533,7 @@
 
         <div class="cfg-block">
           <div class="cfg-block-head">
-            <span class="cfg-block-title">Foto de Perfil (Ícone)</span>
+            <span class="cfg-block-title">8. Foto de Perfil (Ícone)</span>
             <button type="button" class="reset-mini-btn" onclick="removeProfileAvatar()">Remover Foto</button>
           </div>
           <div class="profile-icon-row">
@@ -540,7 +546,7 @@
               <button type="button" class="btn btn-del" style="padding:7px 11px;font-size:.78rem;" id="btnRemoveAvatar" onclick="removeProfileAvatar()">Remover</button>
             </div>
           </div>
-          <p style="font-size:.74rem;color:var(--muted);">Aparece como ícone pequeno aqui nas Configurações e é salva na configuração para a área dos clientes.</p>
+          <p style="font-size:.74rem;color:var(--muted);">Salva na sua conta e sincroniza para a área dos clientes.</p>
         </div>
 
         <p class="feedback" id="cfgFeedback"></p>
@@ -750,6 +756,13 @@
       } catch { return ""; }
     }
 
+    function sanitizeAvatarSrc(raw) {
+      const s = String(raw ?? "").trim();
+      if (!s) return "";
+      if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-zA-Z0-9+/=]+$/i.test(s)) return s;
+      return sanitizeHttpUrl(s);
+    }
+
     const copyText = t => navigator.clipboard?.writeText?.(t).catch(() => {});
     const openSameTab = u => { const s = sanitizeHttpUrl(u); if (s) try { location.assign(s); } catch { window.open(s, "_self"); } };
     const openSafeExternal = u => { const s = sanitizeHttpUrl(u); if (s) window.open(s, "_blank", "noopener,noreferrer"); };
@@ -882,6 +895,7 @@
         if (!parsed) return createFreshDefaultConfig();
         return {
           ...createFreshDefaultConfig(), ...parsed,
+          profileAvatar: sanitizeAvatarSrc(parsed.profileAvatar || ""),
           packages: Array.isArray(parsed.packages) && parsed.packages.length ? parsed.packages : createFreshDefaultConfig().packages,
           customPresets: parsed.customPresets && typeof parsed.customPresets === "object" ? parsed.customPresets : {},
           publicSlug: cleanSlug(parsed.publicSlug || "")
@@ -890,8 +904,10 @@
     }
 
     function saveLocalConfig(nextCfg, uid = currentUser?.uid) {
+      const safeAvatar = sanitizeAvatarSrc(nextCfg?.profileAvatar ?? cfg.profileAvatar ?? "");
       cfg = {
         ...createFreshDefaultConfig(), ...nextCfg,
+        profileAvatar: safeAvatar,
         packages: Array.isArray(nextCfg?.packages) && nextCfg.packages.length ? nextCfg.packages : createFreshDefaultConfig().packages,
         customPresets: nextCfg?.customPresets && typeof nextCfg.customPresets === "object" ? nextCfg.customPresets : {},
         publicSlug: cleanSlug(nextCfg?.publicSlug || "")
@@ -1047,6 +1063,7 @@
         fLink.removeAttribute("href");
         fLink.textContent = "";
       }
+      renderProfileAvatarUI();
       renderQRCodes();
     }
 
@@ -1087,19 +1104,21 @@
       if ($("clientLinkPreview")) $("clientLinkPreview").textContent = slug ? `cliente.html?p=${slug}` : "cliente.html?p=(defina seu slug)";
     }
 
-
     function renderProfileAvatarUI() {
-      const avatar = typeof cfg.profileAvatar === "string" ? cfg.profileAvatar : "";
+      const avatar = sanitizeAvatarSrc(cfg.profileAvatar || "");
+      const initials = (cfg.headerTitle || cfg.profileName || currentUser?.email || "IQF").trim().slice(0, 2).toUpperCase() || "IQF";
       const box = $("cfgAvatarPreview");
+      const drawerBox = $("drawerAvatarPreview");
       const remBtn = $("btnRemoveAvatar");
-      if (box) {
+
+      [box, drawerBox].forEach(el => {
+        if (!el) return;
         if (avatar) {
-          box.innerHTML = `<img src="${esc(avatar)}" alt="Foto de perfil" />`;
+          el.innerHTML = `<img src="${esc(avatar)}" alt="Foto de perfil" />`;
         } else {
-          const initials = (cfg.headerTitle || cfg.profileName || "IQF").trim().slice(0, 3).toUpperCase() || "IQF";
-          box.textContent = initials;
+          el.textContent = initials;
         }
-      }
+      });
       if (remBtn) {
         remBtn.disabled = !avatar;
       }
@@ -1113,7 +1132,7 @@
           const img = new Image();
           img.onerror = () => reject(new Error("Imagem inválida ou não suportada."));
           img.onload = () => {
-            const maxSide = 160;
+            const maxSide = 128;
             let { width, height } = img;
             if (width > height && width > maxSide) {
               height = Math.round((height * maxSide) / width);
@@ -1126,8 +1145,10 @@
             canvas.width = Math.max(1, width);
             canvas.height = Math.max(1, height);
             const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", 0.82));
+            resolve(canvas.toDataURL("image/jpeg", 0.72));
           };
           img.src = reader.result;
         };
@@ -1262,6 +1283,7 @@
 
       const res = await persistConfigCloud({
         ...cfg,
+        profileAvatar: sanitizeAvatarSrc(cfg.profileAvatar || ""),
         publicSlug: cleanSlug($("cfgPublicSlug").value),
         pkgEnabled: $("cfgPkgEnabled").checked,
         packages: collectPkgRowsFromForm(),
@@ -1365,7 +1387,9 @@
           });
         } catch { cloudFailed = true; }
       }
-      const text = `FEEDBACK SITE (${type.toUpperCase()} - ${APP_VERSION})\nFotógrafo: ${author} (${email})\nMensagem: ${msg}`;
+      const text = `FEEDBACK SITE (${type.toUpperCase()} - ${APP_VERSION})
+Fotógrafo: ${author} (${email})
+Mensagem: ${msg}`;
       copyText(text); $("fbMessage").value = "";
       fb.textContent = cloudFailed ? "Abrindo WhatsApp..." : "Feedback registrado. Abrindo WhatsApp...";
       openSameTab(CEO_WHATSAPP ? `https://wa.me/${CEO_WHATSAPP}?text=${encodeURIComponent(text)}` : `${CEO_WA_LINK}?text=${encodeURIComponent(text)}`);
@@ -1567,7 +1591,7 @@
           if (cr?.config) {
             saveLocalConfig({
               ...cr.config,
-              profileAvatar: cr.config.profileAvatar ?? cr.profile_avatar ?? "",
+              profileAvatar: sanitizeAvatarSrc(cr.config.profileAvatar ?? cr.profile_avatar ?? ""),
               publicSlug: cr.public_slug || cr.config.publicSlug || ""
             }, uid);
             applyConfigToUI(true);
@@ -1664,7 +1688,9 @@
       if (c) { await persistClient(c); setTab("clientes"); }
     }
 
-    const buildMsg = c => [`Nome: ${c.name}`, `Data: ${fmtDate(c.birthday)}`, `Horário: ${c.time}`, `Pacote: ${c.packageTitle} (R$ ${cleanPrice(c.packagePrice)})`, `Status: ${c.status || "Aguardando confirmação"}`].join("\n\n");
+    const buildMsg = c => [`Nome: ${c.name}`, `Data: ${fmtDate(c.birthday)}`, `Horário: ${c.time}`, `Pacote: ${c.packageTitle} (R$ ${cleanPrice(c.packagePrice)})`, `Status: ${c.status || "Aguardando confirmação"}`].join("
+
+");
     const normPhone = r => { const d = String(r || "").replace(/\D/g, ""); return (d.length >= 10 && d.length <= 11) ? "55" + d : (d.length >= 12 ? d : ""); };
     const sendWa = (p, m) => { copyText(m); openSafeExternal(p ? `https://wa.me/${p}?text=${encodeURIComponent(m)}` : `https://api.whatsapp.com/send?text=${encodeURIComponent(m)}`); };
 

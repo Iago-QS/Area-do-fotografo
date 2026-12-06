@@ -1,4 +1,4 @@
-const ver = new URL(self.location.href).searchParams.get("v") || "V1.0.3";
+const ver = new URL(self.location.href).searchParams.get("v") || "V1.0.4";
 const CACHE_NAME = `iq-fotografia-${ver}`;
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.png"];
 

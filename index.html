@@ -412,7 +412,7 @@
         <button type="button" onclick="openLegalModal('pwa')">App Instalável</button>
       </p>
       <div class="version-pill">
-        <span>Versão instalada: <strong id="appVersionBadge">V1.0.3</strong></span>
+        <span>Versão instalada: <strong id="appVersionBadge">V1.0.4</strong></span>
       </div>
     </footer>
   </div>
@@ -649,9 +649,9 @@
     <div class="modal version-popup-card" role="dialog" aria-modal="true" aria-labelledby="versionPopupTitle">
       <button type="button" class="close-btn" onclick="closeVersionPopup()" aria-label="Fechar">x</button>
       <span class="version-popup-tag">Atualização do Sistema</span>
-      <h2 id="versionPopupTitle" style="margin-bottom:8px;">Nova Versão atualizada V1.0.3</h2>
+      <h2 id="versionPopupTitle" style="margin-bottom:8px;">Nova Versão atualizada V1.0.4</h2>
       <p style="font-size:.84rem;color:var(--muted);margin-bottom:16px;">
-        Adicionamos foto de perfil (ícone) nas Configurações com opção de remover e envio sincronizado para a área dos clientes.
+        Correção no login para evitar recarregamento indevido da tela e melhoria na sincronização de dados e foto de perfil.
       </p>
       <button type="button" class="btn btn-save" style="width:100%;" onclick="closeVersionPopup()">Continuar</button>
     </div>
@@ -699,7 +699,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "V1.0.3";
+    const APP_VERSION = "V1.0.4";
     const VERSION_SEEN_KEY = "iq_seen_app_version_v1";
     const BASE_CLIENTS_KEY = "iq_clientes_salvos_v3";
     const BASE_SETTINGS_KEY = "iq_config_v3";
@@ -1444,27 +1444,31 @@ Mensagem: ${msg}`;
 
     let authListenerAttached = false;
 
+    async function handleAuthenticatedUser(user) {
+      currentUser = user || null;
+      if (currentUser) {
+        setZoom(loadSavedZoom(currentUser.uid));
+        cfg = loadLocalConfig(currentUser.uid);
+        clientsCache = getLocalClients(currentUser.uid);
+        syncGateAndWorkspace();
+        applyConfigToUI(true);
+        renderClients();
+        await pullCloud();
+      } else {
+        setZoom(loadSavedZoom(null));
+        clientsCache = [];
+        cfg = createFreshDefaultConfig();
+        syncGateAndWorkspace();
+        applyConfigToUI(true);
+        renderClients();
+      }
+    }
+
     function attachAuthListener() {
       if (authListenerAttached || !window.fbAuth || !window.fb) return false;
       authListenerAttached = true;
       window.fb.onAuthStateChanged(window.fbAuth, async (user) => {
-        currentUser = user || null;
-        if (currentUser) {
-          setZoom(loadSavedZoom(currentUser.uid));
-          cfg = loadLocalConfig(currentUser.uid);
-          clientsCache = getLocalClients(currentUser.uid);
-          syncGateAndWorkspace();
-          applyConfigToUI(true);
-          renderClients();
-          await pullCloud();
-        } else {
-          setZoom(loadSavedZoom(null));
-          clientsCache = [];
-          cfg = createFreshDefaultConfig();
-          syncGateAndWorkspace();
-          applyConfigToUI(true);
-          renderClients();
-        }
+        await handleAuthenticatedUser(user);
       });
       return true;
     }
@@ -1502,7 +1506,7 @@ Mensagem: ${msg}`;
     }
 
     async function loginProfile(e) {
-      e.preventDefault();
+      if (e && typeof e.preventDefault === "function") e.preventDefault();
       if (authBusy) return;
       const fb = $("gateFeedback");
       if (!window.fbAuth || !window.fb) return (fb.textContent = "Firebase não disponível no momento. Recarregue a página.");
@@ -1512,8 +1516,12 @@ Mensagem: ${msg}`;
       setAuthButtonsDisabled(true);
       fb.textContent = "Entrando na conta...";
       try {
-        await window.fb.signInWithEmailAndPassword(window.fbAuth, email, password);
-        $("gatePass").value = ""; fb.textContent = "";
+        const cred = await window.fb.signInWithEmailAndPassword(window.fbAuth, email, password);
+        $("gatePass").value = "";
+        fb.textContent = "";
+        if (cred?.user && (!currentUser || currentUser.uid !== cred.user.uid)) {
+          await handleAuthenticatedUser(cred.user);
+        }
       } catch (err2) {
         fb.textContent = err2?.code === "auth/invalid-credential"
           ? "E-mail ou senha inválidos."
@@ -1534,7 +1542,9 @@ Mensagem: ${msg}`;
       fb.textContent = "Criando conta do fotógrafo...";
       try {
         const cred = await window.fb.createUserWithEmailAndPassword(window.fbAuth, email, password);
-        $("gatePass").value = ""; fb.textContent = "";
+        $("gatePass").value = "";
+        fb.textContent = "";
+        await handleAuthenticatedUser(cred.user);
         saveLocalClients([], cred.user.uid);
         await persistConfigCloud(createFreshDefaultConfig(), cred.user.uid);
         openOptionModal("secConfig");
@@ -1571,6 +1581,7 @@ Mensagem: ${msg}`;
           localStorage.removeItem(getUserScopedKey(BASE_CLIENTS_KEY, prevUid));
         } catch {}
       }
+      await handleAuthenticatedUser(null);
       $("gateFeedback").textContent = "Você saiu da conta.";
     }
 

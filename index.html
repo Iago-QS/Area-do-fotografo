@@ -11,7 +11,44 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Firebase SDK (Auth + Firestore) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      sendPasswordResetEmail, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, getDoc, collection,
+      getDocs, updateDoc, deleteDoc, query, where
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // Credenciais do Firebase configuradas
+    const firebaseConfig = {
+      apiKey: "AIzaSyCSfAm5zwfOGLGYcuxo1inGfPz0-x44GWI",
+      authDomain: "area-do-fotografo.firebaseapp.com",
+      projectId: "area-do-fotografo",
+      storageBucket: "area-do-fotografo.firebasestorage.app",
+      messagingSenderId: "480804953359",
+      appId: "1:480804953359:web:fb439001f0a51b2f5cf27a",
+      measurementId: "G-W7G7X6TQD"
+    };
+
+    const isConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("SUA_");
+    if (isConfigured) {
+      const app = initializeApp(firebaseConfig);
+      window.fbAuth = getAuth(app);
+      window.fbDb = getFirestore(app);
+      window.fb = {
+        signInWithEmailAndPassword, createUserWithEmailAndPassword,
+        sendPasswordResetEmail, signOut, onAuthStateChanged,
+        doc, setDoc, getDoc, collection, getDocs, updateDoc, deleteDoc, query, where
+      };
+    }
+    window.dispatchEvent(new Event("firebase-ready"));
+  </script>
+
   <style>
     :root {
       --cyan:#41C4F4;--blue:#21558D;--navy:#1F374F;--bg:#F4F7FA;--card:#FFFFFF;--ink:#1F374F;
@@ -27,7 +64,6 @@
     .menu-btn{background:rgba(255,255,255,.14);color:var(--white);border:1.5px solid rgba(65,196,244,.65);width:44px;height:42px;border-radius:11px;font-size:1.35rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .2s,background .2s}
     .menu-btn:hover{transform:scale(1.06);background:rgba(65,196,244,.25)}
 
-    /* Tela Inicial de Login do Fotógrafo */
     .gate-wrap{max-width:960px;margin:28px auto 0;padding:0 18px;width:100%;flex:1;display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:start}
     @media(max-width:860px){.gate-wrap{grid-template-columns:1fr}}
     .hero-card,.login-card,.card{background:var(--card);border-radius:var(--r-lg);padding:24px;box-shadow:var(--sh);border:1px solid rgba(33,85,141,.14)}
@@ -41,7 +77,6 @@
     .purpose-list li{background:rgba(65,196,244,.08);border:1px solid rgba(33,85,141,.14);border-radius:12px;padding:11px 13px;font-size:.83rem}
     .purpose-list li strong{display:block;color:var(--ink);margin-bottom:2px}
 
-    /* Área Principal Pós-Login */
     .wrap{margin:24px auto 0;padding:0 18px;display:grid;grid-template-columns:1.6fr 1fr;gap:22px;align-items:start;flex:1}
     @media(max-width:860px){.wrap{grid-template-columns:1fr}}
     .cfg-block{background:#F8FBFE;border:1.5px solid #DCE6F0;border-radius:14px;padding:13px;margin-bottom:13px}
@@ -147,7 +182,6 @@
     </div>
   </header>
 
-  <!-- TELA INICIAL DE LOGIN DO FOTÓGRAFO -->
   <section class="gate-wrap" id="authGateSection">
     <div class="hero-card">
       <div class="logo-mark">
@@ -163,7 +197,7 @@
       </p>
       <ul class="purpose-list">
         <li>
-          <strong>Seus dados ficam na sua conta</strong>
+          <strong>Seus dados ficam na sua conta (Firebase)</strong>
           WhatsApp, Banlek, Pixieset, @ do Instagram e pacotes só passam a valer após o cadastro e o login da conta do fotógrafo.
         </li>
         <li>
@@ -195,22 +229,9 @@
           <button type="button" class="btn btn-pix" onclick="resetPasswordFromGate()">Esqueci Minha Senha</button>
         </div>
       </form>
-
-      <div id="gateRecoveryBox" class="cfg-block hidden" style="margin-top:14px;">
-        <div class="cfg-block-title">Definir Nova Senha</div>
-        <div class="field">
-          <label for="gateNewPass">Nova senha</label>
-          <input type="password" id="gateNewPass" minlength="6" placeholder="Mínimo 6 caracteres" />
-        </div>
-        <div class="actions">
-          <button type="button" class="btn btn-save" onclick="updateRecoveredPassword('gate')">Salvar Nova Senha</button>
-          <button type="button" class="btn btn-pix" onclick="closeRecoveryBox()">Cancelar</button>
-        </div>
-      </div>
     </div>
   </section>
 
-  <!-- GAVETA DO FOTÓGRAFO -->
   <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
   <aside class="drawer" id="menuDrawer">
     <div class="drawer-zone">Área do Fotógrafo</div>
@@ -230,7 +251,6 @@
     </div>
   </aside>
 
-  <!-- TELA PRINCIPAL DO FOTÓGRAFO -->
   <main class="wrap hidden" id="mainWorkspace">
     <section class="card">
       <div class="tabs">
@@ -282,7 +302,10 @@
       <div id="clientesSection" class="hidden">
         <div class="clients-top">
           <h2>Clientes Salvos</h2>
-          <span class="badge" id="syncBadge">Armazenamento local</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="mini-btn" style="background:#EAF4FC;color:#21558D;" onclick="pullCloud()">Sincronizar</button>
+            <span class="badge" id="syncBadge">Armazenamento local</span>
+          </div>
         </div>
         <div class="filter-bar">
           <input type="text" id="clientSearchInput" oninput="renderClients()" placeholder="Buscar por nome, data, hora ou contato..." />
@@ -317,7 +340,6 @@
     <p class="footer-brand">Iago Queiroz Fotografia &copy; <span id="copyrightYear">2026</span> — Todos os direitos reservados.</p>
   </footer>
 
-  <!-- MODAIS -->
   <div class="overlay" id="optionsModal" onclick="closeBackdrop(event,'optionsModal')">
     <div class="modal">
       <button type="button" class="close-btn" onclick="closeModal('optionsModal')" aria-label="Fechar">x</button>
@@ -483,17 +505,8 @@
   <script>
     const BASE_CLIENTS_KEY = "iq_clientes_salvos_v3";
     const BASE_SETTINGS_KEY = "iq_config_v3";
-    const CLIENTS_TABLE = "clientes";
-    const CONFIG_TABLE = "perfis_config";
-    const FEEDBACK_TABLE = "feedbacks";
-    const SUPABASE_URL = "https://kagzyczbkxurzhhlyulx.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_Y9nJ66wLh3YCQDL4NWdRhg_PiaiYvC3";
     const CEO_WHATSAPP = "5585994092335";
     const CEO_WA_LINK = "https://wa.me/message/CE3W5SO2FSTNP1";
-
-    const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
 
     const BUILTIN_PRESETS = {
       "Pacotes": [
@@ -535,7 +548,6 @@
     };
 
     let currentUser = null;
-    let isRecoveryMode = false;
     let clientsCache = [];
     let cfg = createFreshDefaultConfig();
     let selectedPkgIndex = 0;
@@ -543,72 +555,39 @@
     let lastWaSignature = "";
 
     const $ = id => document.getElementById(id);
-    const esc = t => String(t ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+    const esc = t => String(t ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 
     function createFreshDefaultConfig() {
-      return {
-        ...DEFAULT_CONFIG,
-        packages: DEFAULT_CONFIG.packages.map(p => ({ ...p })),
-        customPresets: {}
-      };
+      return { ...DEFAULT_CONFIG, packages: DEFAULT_CONFIG.packages.map(p => ({ ...p })), customPresets: {} };
     }
 
-    function getUserScopedKey(baseKey, userId = currentUser?.id) {
+    function getUserScopedKey(baseKey, userId = currentUser?.uid) {
       return userId ? `${baseKey}_${userId}` : `${baseKey}_anon`;
     }
 
-    const copyText = t => {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(t).catch(() => {});
-      }
-    };
-
-    const openSameTab = u => {
-      if (!u) return;
-      try {
-        window.location.assign(u);
-      } catch {
-        window.open(u, "_self");
-      }
-    };
-
+    const copyText = t => navigator.clipboard?.writeText?.(t).catch(() => {});
+    const openSameTab = u => { if (u) try { window.location.assign(u); } catch { window.open(u, "_self"); } };
     const getActivePkgs = () => Array.isArray(cfg.packages) && cfg.packages.length ? cfg.packages : createFreshDefaultConfig().packages;
     const cleanPrice = v => (String(v ?? "").replace(/^R\$\s*/i, "").trim()) || "0,00";
-    const cleanSlug = v => String(v ?? "")
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9-]+/g, "-")
-      .replace(/^-+|-+$/g, "");
+    const cleanSlug = v => String(v ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
 
     function makeUuid() {
-      if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-        return crypto.randomUUID();
-      }
+      if (crypto?.randomUUID) return crypto.randomUUID();
       return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
-        const r = Math.floor(Math.random() * 16);
-        const v = c === "x" ? r : ((r & 0x3) | 0x8);
-        return v.toString(16);
+        const r = Math.random() * 16 | 0;
+        return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16);
       });
     }
 
     function normalizeHex(hex, fallback) {
       const raw = String(hex || "").trim();
-      const match3 = raw.match(/^#([0-9a-fA-F]{3})$/);
-      if (match3) {
-        return "#" + match3[1].split("").map(ch => ch + ch).join("").toUpperCase();
-      }
-      const match6 = raw.match(/^#([0-9a-fA-F]{6})$/);
-      if (match6) return "#" + match6[1].toUpperCase();
-      return fallback;
+      const m3 = raw.match(/^#([0-9a-fA-F]{3})$/);
+      if (m3) return "#" + m3[1].split("").map(ch => ch + ch).join("").toUpperCase();
+      const m6 = raw.match(/^#([0-9a-fA-F]{6})$/);
+      return m6 ? "#" + m6[1].toUpperCase() : fallback;
     }
 
-    function loadLocalConfig(userId = currentUser?.id) {
+    function loadLocalConfig(userId = currentUser?.uid) {
       try {
         const raw = localStorage.getItem(getUserScopedKey(BASE_SETTINGS_KEY, userId));
         if (!raw) return createFreshDefaultConfig();
@@ -620,12 +599,10 @@
           customPresets: parsed.customPresets && typeof parsed.customPresets === "object" ? parsed.customPresets : {},
           publicSlug: cleanSlug(parsed.publicSlug || "")
         };
-      } catch {
-        return createFreshDefaultConfig();
-      }
+      } catch { return createFreshDefaultConfig(); }
     }
 
-    function saveLocalConfig(nextCfg, userId = currentUser?.id) {
+    function saveLocalConfig(nextCfg, userId = currentUser?.uid) {
       cfg = {
         ...createFreshDefaultConfig(),
         ...nextCfg,
@@ -633,9 +610,7 @@
         customPresets: nextCfg?.customPresets && typeof nextCfg.customPresets === "object" ? nextCfg.customPresets : {},
         publicSlug: cleanSlug(nextCfg?.publicSlug || "")
       };
-      try {
-        localStorage.setItem(getUserScopedKey(BASE_SETTINGS_KEY, userId), JSON.stringify(cfg));
-      } catch {}
+      try { localStorage.setItem(getUserScopedKey(BASE_SETTINGS_KEY, userId), JSON.stringify(cfg)); } catch {}
     }
 
     function getWaUrl(rawInput) {
@@ -644,8 +619,7 @@
       if (/^https?:\/\//i.test(raw)) return raw;
       const d = raw.replace(/\D/g, "");
       if (d.length >= 10 && d.length <= 11) return `https://wa.me/55${d}`;
-      if (d.length >= 12) return `https://wa.me/${d}`;
-      return "";
+      return d.length >= 12 ? `https://wa.me/${d}` : "";
     }
 
     function getInstaUrl() {
@@ -657,11 +631,8 @@
     }
 
     function isDarkHex(hex) {
-      const norm = normalizeHex(hex, "#F4F7FA").replace("#", "");
-      const r = parseInt(norm.slice(0, 2), 16);
-      const g = parseInt(norm.slice(2, 4), 16);
-      const b = parseInt(norm.slice(4, 6), 16);
-      return (r * 299 + g * 587 + b * 114) / 1000 < 135;
+      const n = normalizeHex(hex, "#F4F7FA").replace("#", "");
+      return (parseInt(n.slice(0,2),16)*299 + parseInt(n.slice(2,4),16)*587 + parseInt(n.slice(4,6),16)*114) / 1000 < 135;
     }
 
     function renderQRCodes(force = false) {
@@ -684,14 +655,7 @@
         if (!el) return;
         el.innerHTML = "";
         if (typeof QRCode !== "undefined") {
-          new QRCode(el, {
-            text: url,
-            width: idx ? 220 : 160,
-            height: idx ? 220 : 160,
-            colorDark: dark,
-            colorLight: "#FFFFFF",
-            correctLevel: QRCode.CorrectLevel.H
-          });
+          new QRCode(el, { text: url, width: idx ? 220 : 160, height: idx ? 220 : 160, colorDark: dark, colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.H });
         }
       });
       $("mainWaLink").href = url;
@@ -730,9 +694,8 @@
       $("boxAvulsoFacial").classList.toggle("selected", selectedAvulso === "facial");
 
       const banUrl = (cfg.banlekUrl || "").trim();
-      const bEl = $("banlekLink");
-      bEl.href = banUrl || "#";
-      bEl.classList.toggle("hidden", !banUrl);
+      $("banlekLink").href = banUrl || "#";
+      $("banlekLink").classList.toggle("hidden", !banUrl);
 
       const pLbl = (cfg.portfolioLabel || "Portfólio").trim() || "Portfólio";
       const pUrl = (cfg.portfolioUrl || "").trim();
@@ -761,12 +724,8 @@
       r.setProperty("--muted", dark ? "#CBD6E2" : "#5A6B7C");
 
       const isLogged = !!currentUser?.email;
-      $("headerTitle").textContent = isLogged
-        ? (cfg.headerTitle || cfg.profileName || "Área do Fotógrafo")
-        : "Área do Fotógrafo";
-      $("headerSubtitle").textContent = isLogged
-        ? (cfg.headerSubtitle || "Iago Queiroz Fotografia")
-        : "Iago Queiroz Fotografia";
+      $("headerTitle").textContent = isLogged ? (cfg.headerTitle || cfg.profileName || "Área do Fotógrafo") : "Área do Fotógrafo";
+      $("headerSubtitle").textContent = isLogged ? (cfg.headerSubtitle || "Iago Queiroz Fotografia") : "Iago Queiroz Fotografia";
 
       const iUrl = getInstaUrl();
       const rawInsta = (cfg.instaHandle || "").trim();
@@ -776,15 +735,12 @@
       if (isLogged && rawInsta && iUrl) {
         socialBox.classList.remove("hidden");
         fLink.href = iUrl;
-        fLink.textContent = /^https?:\/\//i.test(rawInsta)
-          ? rawInsta
-          : (rawInsta.startsWith("@") ? rawInsta : `@${rawInsta}`);
+        fLink.textContent = /^https?:\/\//i.test(rawInsta) ? rawInsta : (rawInsta.startsWith("@") ? rawInsta : `@${rawInsta}`);
       } else {
         socialBox.classList.add("hidden");
         fLink.removeAttribute("href");
         fLink.textContent = "";
       }
-
       renderQRCodes();
     }
 
@@ -795,21 +751,12 @@
       if (syncInputs) populateOptionInputs();
     }
 
-    function selectPkg(i) {
-      selectedPkgIndex = i;
-      renderPackagesAndSummary();
-    }
-
-    function selectAvulsoType(type) {
-      selectedAvulso = type;
-      renderAvulsoSection();
-    }
+    function selectPkg(i) { selectedPkgIndex = i; renderPackagesAndSummary(); }
+    function selectAvulsoType(type) { selectedAvulso = type; renderAvulsoSection(); }
 
     function renderPresetButtons() {
       const all = { ...BUILTIN_PRESETS, ...(cfg.customPresets || {}) };
-      $("presetButtonsRow").innerHTML = Object.keys(all).map(k => `
-        <button type="button" class="preset-chip" onclick="applyPreset('${esc(k)}')">${esc(k)}</button>
-      `).join("");
+      $("presetButtonsRow").innerHTML = Object.keys(all).map(k => `<button type="button" class="preset-chip" onclick="applyPreset('${esc(k)}')">${esc(k)}</button>`).join("");
     }
 
     function applyPreset(name) {
@@ -821,24 +768,17 @@
 
     async function saveCustomPreset() {
       const name = $("newPresetName").value.trim();
-      if (!name) {
-        $("cfgFeedback").textContent = "Digite um nome para o modelo.";
-        return;
-      }
+      if (!name) return ($("cfgFeedback").textContent = "Digite um nome para o modelo.");
       const custom = { ...(cfg.customPresets || {}), [name]: collectPkgRowsFromForm() };
       $("newPresetName").value = "";
       const res = await persistConfigCloud({ ...cfg, customPresets: custom });
       renderPresetButtons();
-      $("cfgFeedback").textContent = res.ok
-        ? `Modelo "${name}" salvo na sua conta.`
-        : `Salvo localmente (${res.reason}).`;
+      $("cfgFeedback").textContent = res.ok ? `Modelo "${name}" salvo na sua conta.` : `Salvo localmente (${res.reason}).`;
     }
 
     function updateClientLinkPreview() {
       const slug = cleanSlug($("cfgPublicSlug")?.value || cfg.publicSlug);
-      if ($("clientLinkPreview")) {
-        $("clientLinkPreview").textContent = slug ? `cliente.html?p=${slug}` : "cliente.html?p=(defina seu slug)";
-      }
+      if ($("clientLinkPreview")) $("clientLinkPreview").textContent = slug ? `cliente.html?p=${slug}` : "cliente.html?p=(defina seu slug)";
     }
 
     function populateOptionInputs() {
@@ -880,17 +820,11 @@
     }
 
     function collectPkgRowsFromForm() {
-      const h = document.querySelectorAll(".pkg-h-in");
-      const p = document.querySelectorAll(".pkg-p-in");
-      const d = document.querySelectorAll(".pkg-d-in");
+      const h = document.querySelectorAll(".pkg-h-in"), p = document.querySelectorAll(".pkg-p-in"), d = document.querySelectorAll(".pkg-d-in");
       const rows = [];
       for (let i = 0; i < h.length; i++) {
         const hrs = h[i].value.trim();
-        const prc = cleanPrice(p[i]?.value);
-        const dsc = d[i]?.value.trim() || "";
-        if (hrs) {
-          rows.push({ hours: hrs, price: prc, title: `Pacote - ${hrs}`, desc: dsc });
-        }
+        if (hrs) rows.push({ hours: hrs, price: cleanPrice(p[i]?.value), title: `Pacote - ${hrs}`, desc: d[i]?.value.trim() || "" });
       }
       return rows.length ? rows : createFreshDefaultConfig().packages;
     }
@@ -906,32 +840,26 @@
       renderPkgEditRows(c.length ? c : createFreshDefaultConfig().packages);
     }
 
-    async function persistConfigCloud(nextCfg, userId = currentUser?.id) {
+    async function persistConfigCloud(nextCfg, userId = currentUser?.uid) {
       saveLocalConfig(nextCfg, userId);
       applyConfigToUI(false);
 
-      if (!sb) return { ok: false, reason: "Supabase não carregado" };
-      if (!userId) return { ok: false, reason: "faça login na conta do fotógrafo para sincronizar" };
+      if (!window.fbDb) return { ok: false, reason: "Configure o Firebase no código" };
+      if (!userId) return { ok: false, reason: "faça login para sincronizar" };
 
-      const slugToSave = cleanSlug(cfg.publicSlug) || null;
-      const payload = {
-        user_id: userId,
-        public_slug: slugToSave,
-        config: cfg,
-        updated_at: new Date().toISOString()
-      };
-
-      let { error } = await sb.from(CONFIG_TABLE).upsert(payload, { onConflict: "user_id" });
-      if (error && /public_slug/i.test(error.message || "")) {
-        const fallback = await sb.from(CONFIG_TABLE).upsert(
-          { user_id: userId, config: cfg, updated_at: payload.updated_at },
-          { onConflict: "user_id" }
-        );
-        error = fallback.error;
+      try {
+        const docRef = window.fb.doc(window.fbDb, "perfis_config", userId);
+        await window.fb.setDoc(docRef, {
+          public_slug: cleanSlug(cfg.publicSlug) || null,
+          config: cfg,
+          updated_at: new Date().toISOString()
+        }, { merge: true });
+        updateSyncBadge();
+        return { ok: true, reason: "" };
+      } catch (err) {
+        updateSyncBadge("Erro ao sincronizar config");
+        return { ok: false, reason: err.message };
       }
-
-      updateSyncBadge();
-      return error ? { ok: false, reason: error.message } : { ok: true, reason: "" };
     }
 
     async function saveSettings() {
@@ -955,44 +883,31 @@
         colorBg: normalizeHex($("cfgColorBg").value, "#F4F7FA")
       });
       updateClientLinkPreview();
-      $("cfgFeedback").textContent = res.ok
-        ? "Configurações salvas na sua conta."
-        : `Salvo localmente (${res.reason}).`;
+      $("cfgFeedback").textContent = res.ok ? "Configurações salvas na sua conta." : `Salvo localmente (${res.reason}).`;
     }
 
     async function resetSettings() {
       selectedPkgIndex = 0;
-      const fresh = createFreshDefaultConfig();
-      const res = await persistConfigCloud(fresh);
+      const res = await persistConfigCloud(createFreshDefaultConfig());
       populateOptionInputs();
-      $("cfgFeedback").textContent = res.ok
-        ? "Dados da conta resetados."
-        : `Resetado localmente (${res.reason}).`;
+      $("cfgFeedback").textContent = res.ok ? "Dados da conta resetados." : `Resetado localmente (${res.reason}).`;
     }
 
     async function saveSocialOnly() {
       const res = await persistConfigCloud({ ...cfg, instaHandle: $("cfgInstaHandle").value.trim() });
-      $("socialFeedback").textContent = res.ok
-        ? "Instagram salvo na sua conta."
-        : `Salvo localmente (${res.reason}).`;
+      $("socialFeedback").textContent = res.ok ? "Instagram salvo na sua conta." : `Salvo localmente (${res.reason}).`;
     }
 
     function shareInstagram() {
       const u = getInstaUrl();
-      if (!u) {
-        $("socialFeedback").textContent = "Cadastre seu @ ou link do Instagram primeiro.";
-        return;
-      }
+      if (!u) return ($("socialFeedback").textContent = "Cadastre seu @ ou link do Instagram primeiro.");
       copyText(u);
       openSameTab(u);
     }
 
     function shareWhatsAppSocial() {
       const w = getWaUrl();
-      if (!w) {
-        $("socialFeedback").textContent = "Cadastre seu WhatsApp em Configurações primeiro.";
-        return;
-      }
+      if (!w) return ($("socialFeedback").textContent = "Cadastre seu WhatsApp em Configurações primeiro.");
       const m = `${cfg.headerTitle || cfg.profileName || "Fotógrafo"}: ${w}`;
       copyText(m);
       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(m)}`, "_blank", "noopener,noreferrer");
@@ -1005,9 +920,7 @@
         headerTitle: $("accHeaderTitle").value.trim() || "Área do Fotógrafo",
         headerSubtitle: $("accHeaderSub").value.trim() || "Iago Queiroz Fotografia"
       });
-      $("accFeedback").textContent = res.ok
-        ? "Dados da conta salvos."
-        : `Salvo localmente (${res.reason}).`;
+      $("accFeedback").textContent = res.ok ? "Dados da conta salvos." : `Salvo localmente (${res.reason}).`;
     }
 
     async function sendCeoFeedback(e) {
@@ -1021,70 +934,49 @@
       const email = currentUser?.email || "não logado";
       let cloudFailed = false;
 
-      if (sb) {
-        const { error } = await sb.from(FEEDBACK_TABLE).insert({
-          id: makeUuid(),
-          user_id: currentUser?.id || null,
-          author_name: author,
-          author_email: email,
-          category: type,
-          message: msg
-        });
-        if (error) cloudFailed = true;
+      if (window.fbDb) {
+        try {
+          const id = makeUuid();
+          await window.fb.setDoc(window.fb.doc(window.fbDb, "feedbacks", id), {
+            id,
+            user_id: currentUser?.uid || null,
+            author_name: author,
+            author_email: email,
+            category: type,
+            message: msg,
+            created_at: new Date().toISOString()
+          });
+        } catch { cloudFailed = true; }
       }
 
       const text = `FEEDBACK SITE (${type.toUpperCase()})\nFotógrafo: ${author} (${email})\nMensagem: ${msg}`;
       copyText(text);
       $("fbMessage").value = "";
-      fb.textContent = cloudFailed
-        ? "Abrindo WhatsApp (registro na nuvem indisponível)..."
-        : "Feedback registrado. Abrindo WhatsApp...";
+      fb.textContent = cloudFailed ? "Abrindo WhatsApp (registro na nuvem indisponível)..." : "Feedback registrado. Abrindo WhatsApp...";
 
-      const waTarget = CEO_WHATSAPP
-        ? `https://wa.me/${CEO_WHATSAPP}?text=${encodeURIComponent(text)}`
-        : `${CEO_WA_LINK}?text=${encodeURIComponent(text)}`;
+      const waTarget = CEO_WHATSAPP ? `https://wa.me/${CEO_WHATSAPP}?text=${encodeURIComponent(text)}` : `${CEO_WA_LINK}?text=${encodeURIComponent(text)}`;
       openSameTab(waTarget);
     }
 
     function updateSyncBadge(customText = "") {
-      if (customText) {
-        $("syncBadge").textContent = customText;
-        return;
-      }
-      $("syncBadge").textContent = currentUser?.email ? "Sincronizado na nuvem" : "Armazenamento local";
+      $("syncBadge").textContent = customText || (currentUser?.email ? "Sincronizado no Firebase" : "Armazenamento local");
     }
 
-    function openDrawer() {
-      if (!currentUser) return;
-      $("menuDrawer").classList.add("open");
-      $("drawerOverlay").classList.add("open");
-    }
-
-    function closeDrawer() {
-      $("menuDrawer").classList.remove("open");
-      $("drawerOverlay").classList.remove("open");
-    }
+    function openDrawer() { if (currentUser) { $("menuDrawer").classList.add("open"); $("drawerOverlay").classList.add("open"); } }
+    function closeDrawer() { $("menuDrawer").classList.remove("open"); $("drawerOverlay").classList.remove("open"); }
 
     function openOptionModal(sec) {
-      if (!currentUser) return;
-      const targetSec = $(sec);
-      if (!targetSec) return;
+      if (!currentUser || !$(sec)) return;
       closeDrawer();
       document.querySelectorAll(".opt-sec").forEach(s => s.classList.add("hidden"));
       document.querySelectorAll(".drawer-item").forEach(b => b.classList.toggle("active", b.dataset.section === sec));
       if (sec === "secConfig") populateOptionInputs();
-      targetSec.classList.remove("hidden");
+      $(sec).classList.remove("hidden");
       openModal("optionsModal");
     }
 
-    function closeRecoveryBox() {
-      isRecoveryMode = false;
-      $("gateRecoveryBox").classList.add("hidden");
-      $("gateNewPass").value = "";
-    }
-
     function syncGateAndWorkspace() {
-      const logged = !!currentUser?.email && !isRecoveryMode;
+      const logged = !!currentUser?.email;
       $("authGateSection").classList.toggle("hidden", logged);
       $("mainWorkspace").classList.toggle("hidden", !logged);
       $("headerMenuBtn").classList.toggle("hidden", !logged);
@@ -1095,187 +987,96 @@
       renderThemeAndLinks();
     }
 
-    window.addEventListener("DOMContentLoaded", async () => {
+    window.addEventListener("DOMContentLoaded", () => {
       $("copyrightYear").textContent = String(Math.max(2026, new Date().getFullYear()));
       $("cfgPublicSlug")?.addEventListener("input", updateClientLinkPreview);
       clientsCache = getLocalClients(null);
       syncGateAndWorkspace();
       applyConfigToUI(true);
       renderClients();
-      await initSession();
     });
 
-    async function initSession() {
-      syncGateAndWorkspace();
-      if (!sb) return;
-
-      sb.auth.onAuthStateChange(async (ev, ses) => {
-        const nextUser = ses?.user || null;
-        if (ev === "PASSWORD_RECOVERY") {
-          isRecoveryMode = true;
-          currentUser = nextUser;
+    window.addEventListener("firebase-ready", () => {
+      if (!window.fbAuth) {
+        $("gateFeedback").textContent = "Atenção: Cole suas credenciais do Firebase no código.";
+        return;
+      }
+      window.fb.onAuthStateChanged(window.fbAuth, async (user) => {
+        currentUser = user || null;
+        if (currentUser) {
+          cfg = loadLocalConfig(currentUser.uid);
+          clientsCache = getLocalClients(currentUser.uid);
           syncGateAndWorkspace();
-          $("gateRecoveryBox").classList.remove("hidden");
-          $("gateFeedback").textContent = "Digite sua nova senha abaixo.";
-          return;
-        }
-
-        if (ev === "SIGNED_OUT") {
-          isRecoveryMode = false;
-          currentUser = null;
+          applyConfigToUI(true);
+          renderClients();
+          await pullCloud();
+        } else {
           clientsCache = [];
           cfg = createFreshDefaultConfig();
           syncGateAndWorkspace();
           applyConfigToUI(true);
           renderClients();
-          return;
-        }
-
-        currentUser = nextUser;
-        if (!isRecoveryMode) {
-          syncGateAndWorkspace();
         }
       });
-
-      const { data } = await sb.auth.getSession();
-      currentUser = data?.session?.user || null;
-      syncGateAndWorkspace();
-      if (currentUser && !isRecoveryMode) {
-        cfg = loadLocalConfig(currentUser.id);
-        clientsCache = getLocalClients(currentUser.id);
-        applyConfigToUI(true);
-        renderClients();
-        await pullCloud();
-      }
-    }
+    });
 
     async function loginProfile(e) {
       e.preventDefault();
       const fb = $("gateFeedback");
-      if (!sb) {
-        fb.textContent = "Configure o Supabase no código.";
-        return;
-      }
-      isRecoveryMode = false;
+      if (!window.fbAuth) return (fb.textContent = "Configure o Firebase no código.");
       fb.textContent = "Entrando na conta...";
-
-      const { data, error } = await sb.auth.signInWithPassword({
-        email: $("gateEmail").value.trim(),
-        password: $("gatePass").value
-      });
-
-      if (error) {
-        fb.textContent = error.message;
-        return;
+      try {
+        await window.fb.signInWithEmailAndPassword(window.fbAuth, $("gateEmail").value.trim(), $("gatePass").value);
+        $("gatePass").value = "";
+        fb.textContent = "";
+      } catch (err) {
+        fb.textContent = "Erro ao entrar: verifique e-mail e senha.";
       }
-
-      currentUser = data.user;
-      $("gatePass").value = "";
-      fb.textContent = "";
-      cfg = loadLocalConfig(currentUser.id);
-      clientsCache = getLocalClients(currentUser.id);
-      syncGateAndWorkspace();
-      applyConfigToUI(true);
-      renderClients();
-      await pullCloud();
-      populateOptionInputs();
     }
 
     async function registerFromGate() {
       const fb = $("gateFeedback");
-      if (!sb) {
-        fb.textContent = "Configure o Supabase no código.";
-        return;
-      }
-      const email = $("gateEmail").value.trim();
-      const password = $("gatePass").value;
-      if (!email || password.length < 6) {
-        fb.textContent = "Informe seu e-mail e uma senha com pelo menos 6 caracteres.";
-        return;
-      }
+      if (!window.fbAuth) return (fb.textContent = "Configure o Firebase no código.");
+      const email = $("gateEmail").value.trim(), password = $("gatePass").value;
+      if (!email || password.length < 6) return (fb.textContent = "Informe seu e-mail e uma senha com pelo menos 6 caracteres.");
 
-      isRecoveryMode = false;
       fb.textContent = "Criando conta do fotógrafo...";
-
-      const { data, error } = await sb.auth.signUp({ email, password });
-      if (error) {
-        fb.textContent = error.message;
-        return;
-      }
-
-      if (data.session?.user) {
-        currentUser = data.session.user;
+      try {
+        const cred = await window.fb.createUserWithEmailAndPassword(window.fbAuth, email, password);
         $("gatePass").value = "";
         fb.textContent = "";
         const freshCfg = createFreshDefaultConfig();
-        clientsCache = [];
-        saveLocalClients([], currentUser.id);
-        syncGateAndWorkspace();
-        await persistConfigCloud(freshCfg, currentUser.id);
-        await pullCloud();
-        populateOptionInputs();
+        saveLocalClients([], cred.user.uid);
+        await persistConfigCloud(freshCfg, cred.user.uid);
         openOptionModal("secConfig");
         $("cfgFeedback").textContent = "Conta criada! Preencha seu WhatsApp, pacotes, Banlek, Pixieset e @ do Instagram.";
-      } else {
-        fb.textContent = "Conta criada. Confirme seu e-mail para acessar o painel.";
+      } catch (err) {
+        fb.textContent = err.message;
       }
     }
 
     async function resetPasswordFromGate() {
       const fb = $("gateFeedback");
       const email = $("gateEmail").value.trim();
-      if (!sb) {
-        fb.textContent = "Configure o Supabase no código.";
-        return;
+      if (!window.fbAuth) return (fb.textContent = "Configure o Firebase no código.");
+      if (!email) return (fb.textContent = "Digite seu e-mail acima primeiro.");
+      try {
+        await window.fb.sendPasswordResetEmail(window.fbAuth, email);
+        fb.textContent = "E-mail de recuperação enviado! Verifique sua caixa de entrada.";
+      } catch (err) {
+        fb.textContent = err.message;
       }
-      if (!email) {
-        fb.textContent = "Digite seu e-mail acima primeiro.";
-        return;
-      }
-      const redirectUrl = `${window.location.origin}${window.location.pathname}`;
-      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: redirectUrl });
-      fb.textContent = error ? error.message : "E-mail de recuperação enviado.";
-    }
-
-    async function updateRecoveredPassword(_source = "gate") {
-      const fb = $("gateFeedback");
-      const p = $("gateNewPass").value;
-      if (!sb) {
-        fb.textContent = "Configure o Supabase no código.";
-        return;
-      }
-      if (p.length < 6) {
-        fb.textContent = "Mínimo 6 caracteres.";
-        return;
-      }
-      const { error } = await sb.auth.updateUser({ password: p });
-      if (error) {
-        fb.textContent = error.message;
-        return;
-      }
-      closeRecoveryBox();
-      syncGateAndWorkspace();
-      fb.textContent = "Senha atualizada com sucesso.";
     }
 
     async function logoutProfile() {
-      const prevUserId = currentUser?.id;
-      if (sb) {
-        await sb.auth.signOut();
-      }
-      if (prevUserId) {
+      const prevUid = currentUser?.uid;
+      if (window.fbAuth) await window.fb.signOut(window.fbAuth);
+      if (prevUid) {
         try {
-          localStorage.removeItem(getUserScopedKey(BASE_SETTINGS_KEY, prevUserId));
-          localStorage.removeItem(getUserScopedKey(BASE_CLIENTS_KEY, prevUserId));
+          localStorage.removeItem(getUserScopedKey(BASE_SETTINGS_KEY, prevUid));
+          localStorage.removeItem(getUserScopedKey(BASE_CLIENTS_KEY, prevUid));
         } catch {}
       }
-      isRecoveryMode = false;
-      currentUser = null;
-      clientsCache = [];
-      cfg = createFreshDefaultConfig();
-      syncGateAndWorkspace();
-      applyConfigToUI(true);
-      renderClients();
       $("gateFeedback").textContent = "Você saiu da conta. Faça login para acessar novamente.";
     }
 
@@ -1283,55 +1084,53 @@
       await logoutProfile();
       $("gateEmail").value = "";
       $("gatePass").value = "";
-      closeRecoveryBox();
       $("gateFeedback").textContent = "Entre com outra conta de fotógrafo.";
     }
 
     async function pullCloud() {
-      if (!sb || !currentUser) return;
-      const uid = currentUser.id;
+      if (!window.fbDb || !currentUser) return;
+      const uid = currentUser.uid;
+      updateSyncBadge("Sincronizando...");
 
-      const { data: cr, error: ce } = await sb
-        .from(CONFIG_TABLE)
-        .select("config,public_slug")
-        .eq("user_id", uid)
-        .maybeSingle();
+      try {
+        const configSnap = await window.fb.getDoc(window.fb.doc(window.fbDb, "perfis_config", uid));
+        if (configSnap.exists()) {
+          const cr = configSnap.data();
+          if (cr?.config) {
+            saveLocalConfig({ ...cr.config, publicSlug: cr.public_slug || cr.config.publicSlug || "" }, uid);
+            applyConfigToUI(true);
+          }
+        } else {
+          const localData = loadLocalConfig(uid);
+          if (localData.waInput || Object.keys(localData.customPresets || {}).length > 0) {
+            await persistConfigCloud(localData, uid);
+          }
+        }
 
-      if (ce) {
-        updateSyncBadge("Erro ao carregar config");
-      } else if (cr?.config) {
-        saveLocalConfig({ ...cr.config, publicSlug: cr.public_slug || cr.config.publicSlug || "" }, uid);
-        applyConfigToUI(true);
-      } else {
-        await persistConfigCloud(cfg, uid);
-      }
-
-      const { data, error } = await sb
-        .from(CLIENTS_TABLE)
-        .select("*")
-        .eq("user_id", uid)
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        updateSyncBadge("Erro ao carregar clientes");
-        return;
-      }
-
-      if (data) {
-        const localMap = Object.fromEntries(getLocalClients(uid).map(x => [String(x.id), x.status]));
-        clientsCache = data.map(r => ({
-          id: r.id,
-          name: r.name,
-          birthday: r.birthday,
-          time: r.time,
-          contact: r.contact,
-          packageTitle: r.package_title,
-          packagePrice: cleanPrice(r.package_price),
-          status: r.status || localMap[String(r.id)] || "Aguardando confirmação"
-        }));
+        const q = window.fb.query(window.fb.collection(window.fbDb, "clientes"), window.fb.where("user_id", "==", uid));
+        const snap = await window.fb.getDocs(q);
+        const list = [];
+        snap.forEach(d => {
+          const r = d.data();
+          list.push({
+            id: r.id || d.id,
+            name: r.name,
+            birthday: r.birthday,
+            time: r.time,
+            contact: r.contact,
+            packageTitle: r.package_title,
+            packagePrice: cleanPrice(r.package_price),
+            status: r.status || "Aguardando confirmação",
+            createdAt: r.created_at || ""
+          });
+        });
+        list.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        clientsCache = list;
         saveLocalClients(clientsCache, uid);
         renderClients();
         updateSyncBadge();
+      } catch (err) {
+        updateSyncBadge("Erro ao carregar nuvem");
       }
     }
 
@@ -1350,27 +1149,15 @@
       if (id === "clientModal") $("clientFeedback").textContent = "";
       $(id).classList.add("open");
     }
+    function closeModal(id) { $(id).classList.remove("open"); }
+    function closeBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
 
-    function closeModal(id) {
-      $(id).classList.remove("open");
+    function getLocalClients(userId = currentUser?.uid) {
+      try { return JSON.parse(localStorage.getItem(getUserScopedKey(BASE_CLIENTS_KEY, userId)) || "[]"); } catch { return []; }
     }
 
-    function closeBackdrop(e, id) {
-      if (e.target.id === id) closeModal(id);
-    }
-
-    function getLocalClients(userId = currentUser?.id) {
-      try {
-        return JSON.parse(localStorage.getItem(getUserScopedKey(BASE_CLIENTS_KEY, userId)) || "[]");
-      } catch {
-        return [];
-      }
-    }
-
-    function saveLocalClients(list, userId = currentUser?.id) {
-      try {
-        localStorage.setItem(getUserScopedKey(BASE_CLIENTS_KEY, userId), JSON.stringify(list));
-      } catch {}
+    function saveLocalClients(list, userId = currentUser?.uid) {
+      try { localStorage.setItem(getUserScopedKey(BASE_CLIENTS_KEY, userId), JSON.stringify(list)); } catch {}
       $("savedCount").textContent = String(list.length);
     }
 
@@ -1381,53 +1168,38 @@
 
     function collectClient() {
       const fb = $("clientFeedback");
-      const name = $("cName").value.trim();
-      const birthday = $("cBday").value;
-      const time = $("cTime").value;
-      const contact = $("cContact").value.trim();
-      if (!name || !birthday || !time || !contact) {
-        fb.textContent = "Preencha todos os campos.";
-        return null;
-      }
+      const name = $("cName").value.trim(), birthday = $("cBday").value, time = $("cTime").value, contact = $("cContact").value.trim();
+      if (!name || !birthday || !time || !contact) { fb.textContent = "Preencha todos os campos."; return null; }
       fb.textContent = "";
       const pkgs = getActivePkgs();
       const pkg = pkgs[selectedPkgIndex] || pkgs[0];
       return {
-        id: makeUuid(),
-        name,
-        birthday,
-        time,
-        contact,
+        id: makeUuid(), name, birthday, time, contact,
         packageTitle: pkg.title || `Pacote - ${pkg.hours}`,
         packagePrice: cleanPrice(pkg.price),
-        status: "Aguardando confirmação"
+        status: "Aguardando confirmação",
+        createdAt: new Date().toISOString()
       };
     }
 
     async function persistClient(c) {
-      const uid = currentUser?.id || null;
+      const uid = currentUser?.uid || null;
       clientsCache.unshift(c);
       saveLocalClients(clientsCache, uid);
       $("clientForm").reset();
       closeModal("clientModal");
       renderClients();
 
-      if (sb && currentUser) {
-        const { error } = await sb.from(CLIENTS_TABLE).insert({
-          id: c.id,
-          user_id: currentUser.id,
-          name: c.name,
-          birthday: c.birthday,
-          time: c.time,
-          contact: c.contact,
-          package_title: c.packageTitle,
-          package_price: c.packagePrice,
-          status: c.status
-        });
-        if (error) {
-          updateSyncBadge("Erro ao sincronizar na nuvem");
-        } else {
+      if (window.fbDb && currentUser) {
+        try {
+          await window.fb.setDoc(window.fb.doc(window.fbDb, "clientes", c.id), {
+            id: c.id, user_id: currentUser.uid, name: c.name, birthday: c.birthday,
+            time: c.time, contact: c.contact, package_title: c.packageTitle,
+            package_price: c.packagePrice, status: c.status, created_at: c.createdAt
+          });
           updateSyncBadge();
+        } catch {
+          updateSyncBadge("Erro ao sincronizar na nuvem");
         }
       }
     }
@@ -1436,18 +1208,14 @@
       const item = clientsCache.find(x => String(x.id) === String(id));
       if (!item) return;
       item.status = status;
-      saveLocalClients(clientsCache, currentUser?.id || null);
+      saveLocalClients(clientsCache, currentUser?.uid || null);
 
-      if (sb && currentUser) {
-        const { error } = await sb
-          .from(CLIENTS_TABLE)
-          .update({ status })
-          .eq("id", id)
-          .eq("user_id", currentUser.id);
-        if (error) {
-          updateSyncBadge("Erro ao atualizar status na nuvem");
-        } else {
+      if (window.fbDb && currentUser) {
+        try {
+          await window.fb.updateDoc(window.fb.doc(window.fbDb, "clientes", id), { status });
           updateSyncBadge();
+        } catch {
+          updateSyncBadge("Erro ao atualizar status");
         }
       }
     }
@@ -1455,42 +1223,28 @@
     async function saveClientData(e) {
       e.preventDefault();
       const c = collectClient();
-      if (c) {
-        await persistClient(c);
-        setTab("clientes");
-      }
+      if (c) { await persistClient(c); setTab("clientes"); }
     }
 
     function buildMsg(c) {
-      return [
-        `Nome: ${c.name}`,
-        `Data: ${fmtDate(c.birthday)}`,
-        `Horário: ${c.time}`,
-        `Pacote: ${c.packageTitle} (R$ ${cleanPrice(c.packagePrice)})`,
-        `Status: ${c.status || "Aguardando confirmação"}`
-      ].join("\n\n");
+      return [`Nome: ${c.name}`, `Data: ${fmtDate(c.birthday)}`, `Horário: ${c.time}`, `Pacote: ${c.packageTitle} (R$ ${cleanPrice(c.packagePrice)})`, `Status: ${c.status || "Aguardando confirmação"}`].join("\n\n");
     }
 
     function normPhone(r) {
       const d = String(r || "").replace(/\D/g, "");
       if (d.length >= 10 && d.length <= 11) return "55" + d;
-      if (d.length >= 12) return d;
-      return "";
+      return d.length >= 12 ? d : "";
     }
 
     function sendWa(p, m) {
       copyText(m);
-      const target = p
-        ? `https://wa.me/${p}?text=${encodeURIComponent(m)}`
-        : `https://api.whatsapp.com/send?text=${encodeURIComponent(m)}`;
-      window.open(target, "_blank", "noopener,noreferrer");
+      window.open(p ? `https://wa.me/${p}?text=${encodeURIComponent(m)}` : `https://api.whatsapp.com/send?text=${encodeURIComponent(m)}`, "_blank", "noopener,noreferrer");
     }
 
     async function saveAndSendWhatsApp() {
       const c = collectClient();
       if (!c) return;
-      const msg = buildMsg(c);
-      const phone = normPhone(cfg.waInput);
+      const msg = buildMsg(c), phone = normPhone(cfg.waInput);
       await persistClient(c);
       sendWa(phone, msg);
     }
@@ -1502,19 +1256,15 @@
 
     async function deleteClient(id) {
       clientsCache = clientsCache.filter(x => String(x.id) !== String(id));
-      saveLocalClients(clientsCache, currentUser?.id || null);
+      saveLocalClients(clientsCache, currentUser?.uid || null);
       renderClients();
 
-      if (sb && currentUser) {
-        const { error } = await sb
-          .from(CLIENTS_TABLE)
-          .delete()
-          .eq("id", id)
-          .eq("user_id", currentUser.id);
-        if (error) {
-          updateSyncBadge("Erro ao excluir na nuvem");
-        } else {
+      if (window.fbDb && currentUser) {
+        try {
+          await window.fb.deleteDoc(window.fb.doc(window.fbDb, "clientes", id));
           updateSyncBadge();
+        } catch {
+          updateSyncBadge("Erro ao excluir na nuvem");
         }
       }
     }
@@ -1527,36 +1277,30 @@
       const list = clientsCache.filter(c => {
         const curSt = c.status || "Aguardando confirmação";
         const okSt = st === "Todos" || curSt === st;
-        const okQ = !q || [c.name, c.contact, fmtDate(c.birthday), c.time, c.packageTitle]
-          .join(" ")
-          .toLowerCase()
-          .includes(q);
+        const okQ = !q || [c.name, c.contact, fmtDate(c.birthday), c.time, c.packageTitle].join(" ").toLowerCase().includes(q);
         return okSt && okQ;
       });
 
-      $("clientsList").innerHTML = list.length
-        ? list.map(c => {
-            const curSt = c.status || "Aguardando confirmação";
-            return `
-              <div class="client-item">
-                <div class="client-meta">
-                  <strong>${esc(c.name)}</strong>
-                  <p>Data: ${fmtDate(c.birthday)} | Horário: ${esc(c.time)} | Contato: ${esc(c.contact)}</p>
-                  <p>${esc(c.packageTitle)} - R$ ${esc(cleanPrice(c.packagePrice))}</p>
-                  <select class="status-sel" onchange="updateClientStatus('${esc(c.id)}',this.value)">
-                    <option ${curSt === "Aguardando confirmação" ? "selected" : ""}>Aguardando confirmação</option>
-                    <option ${curSt === "Ensaio feito" ? "selected" : ""}>Ensaio feito</option>
-                    <option ${curSt === "Fotos entregues" ? "selected" : ""}>Fotos entregues</option>
-                  </select>
-                </div>
-                <div class="client-acts">
-                  <button type="button" class="mini-btn mini-wa" onclick="callWa('${esc(c.id)}')">Chamar</button>
-                  <button type="button" class="mini-btn mini-del" onclick="deleteClient('${esc(c.id)}')">X</button>
-                </div>
-              </div>
-            `;
-          }).join("")
-        : `<div class="empty">Nenhum cliente encontrado.</div>`;
+      $("clientsList").innerHTML = list.length ? list.map(c => {
+        const curSt = c.status || "Aguardando confirmação";
+        return `
+          <div class="client-item">
+            <div class="client-meta">
+              <strong>${esc(c.name)}</strong>
+              <p>Data: ${fmtDate(c.birthday)} | Horário: ${esc(c.time)} | Contato: ${esc(c.contact)}</p>
+              <p>${esc(c.packageTitle)} - R$ ${esc(cleanPrice(c.packagePrice))}</p>
+              <select class="status-sel" onchange="updateClientStatus('${esc(c.id)}',this.value)">
+                <option ${curSt === "Aguardando confirmação" ? "selected" : ""}>Aguardando confirmação</option>
+                <option ${curSt === "Ensaio feito" ? "selected" : ""}>Ensaio feito</option>
+                <option ${curSt === "Fotos entregues" ? "selected" : ""}>Fotos entregues</option>
+              </select>
+            </div>
+            <div class="client-acts">
+              <button type="button" class="mini-btn mini-wa" onclick="callWa('${esc(c.id)}')">Chamar</button>
+              <button type="button" class="mini-btn mini-del" onclick="deleteClient('${esc(c.id)}')">X</button>
+            </div>
+          </div>`;
+      }).join("") : `<div class="empty">Nenhum cliente encontrado.</div>`;
     }
   </script>
 </body>

@@ -60,7 +60,8 @@
     }
     window.dispatchEvent(new Event("firebase-ready"));
   </script>
-    <style>
+
+  <style>
     :root{
       --cyan:#41C4F4;--blue:#21558D;--navy:#1F374F;--bg:#F4F7FA;--card:#FFFFFF;--ink:#1F374F;
       --white:#FFFFFF;--muted:#5A6B7C;--wa:#25D366;--danger:#D93848;--r-lg:18px;--r-md:12px;--sh:0 12px 30px rgba(31,55,79,.12);
@@ -108,9 +109,7 @@
     .purpose-list{list-style:none;display:flex;flex-direction:column;gap:9px}
     .purpose-list li{background:rgba(65,196,244,.08);border:1px solid rgba(33,85,141,.14);border-radius:12px;padding:10px 12px;font-size:.82rem}
     .purpose-list li strong{display:block;color:var(--ink);margin-bottom:2px}
-  </style>
-</head>
-  <style>
+
     .wrap{margin:clamp(14px,3vw,24px) auto 0;padding:0 clamp(12px,3vw,18px);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(14px,2.5vw,22px);align-items:start;flex:1}
     @media(max-width:860px){.wrap{grid-template-columns:1fr}}
 
@@ -175,8 +174,7 @@
     .qr-box{background:var(--white);padding:12px;border-radius:var(--r-md);display:inline-block;border:2px solid var(--cyan);margin:6px 0 10px;cursor:pointer;transition:transform .22s;max-width:100%}
     .qr-box:hover{transform:scale(1.03)}
     .qr-hint{font-size:.8rem;color:var(--blue);font-weight:700}
-  </style>
-    <style>
+
     .drawer-overlay,.overlay{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity .22s}
     .drawer-overlay{background:rgba(31,55,79,.65);backdrop-filter:blur(3px);z-index:950}
     .overlay{background:rgba(31,55,79,.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom));z-index:999}
@@ -227,6 +225,9 @@
 
     .update-banner{background:var(--navy);color:var(--white);border:1.5px solid var(--cyan);border-radius:12px;padding:10px 14px;margin:12px auto 0;max-width:1060px;width:calc(100% - 24px);display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.8rem}
 
+    .version-popup-card{max-width:390px;text-align:center;border:2px solid var(--cyan);box-shadow:0 18px 40px rgba(31,55,79,.32)}
+    .version-popup-tag{display:inline-block;background:#EAF4FC;border:1px solid #BCE0FA;color:#21558D;font-size:.72rem;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+
     footer{text-align:center;margin-top:28px;padding:18px 14px calc(24px + env(safe-area-inset-bottom));color:var(--muted);font-size:.82rem;display:flex;flex-direction:column;align-items:center;gap:6px}
     .footer-social a{color:var(--blue);font-weight:700;text-decoration:none}
     .footer-brand{font-weight:700;color:var(--ink);font-size:.82rem}
@@ -234,7 +235,8 @@
     .footer-legal button{background:none;border:none;color:var(--blue);font-family:inherit;font-size:.74rem;font-weight:700;text-decoration:underline;cursor:pointer;padding:0 3px}
     .version-pill{display:inline-flex;align-items:center;gap:6px;background:#EAF4FC;border:1px solid #C8E2F8;color:#21558D;border-radius:999px;padding:4px 12px;font-size:.73rem;font-weight:700;margin-top:4px}
   </style>
-  <body>
+</head>
+<body>
   <div id="zoomRoot">
     <header>
       <div class="header-box">
@@ -401,11 +403,12 @@
         <button type="button" onclick="openLegalModal('pwa')">App Instalável</button>
       </p>
       <div class="version-pill">
-        <span>Versão instalada: <strong id="appVersionBadge">v1.0.0</strong></span>
+        <span>Versão instalada: <strong id="appVersionBadge">V1.0.2</strong></span>
       </div>
     </footer>
   </div>
-    <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
   <aside class="drawer" id="menuDrawer" aria-label="Menu de opções">
     <div class="drawer-zone">Área do Fotógrafo</div>
     <div class="drawer-head">
@@ -521,7 +524,8 @@
           <button type="button" class="btn btn-save" onclick="saveSettings()">Salvar Configurações</button>
         </div>
       </div>
-                <div id="secSocial" class="opt-sec hidden">
+
+      <div id="secSocial" class="opt-sec hidden">
         <h2>Redes Sociais</h2>
         <div class="cfg-block">
           <div class="cfg-block-head">
@@ -611,6 +615,18 @@
     </div>
   </div>
 
+  <div class="overlay confirm-overlay" id="versionPopupModal" onclick="closeBackdrop(event,'versionPopupModal')">
+    <div class="modal version-popup-card" role="dialog" aria-modal="true" aria-labelledby="versionPopupTitle">
+      <button type="button" class="close-btn" onclick="closeVersionPopup()" aria-label="Fechar">x</button>
+      <span class="version-popup-tag">Atualização do Sistema</span>
+      <h2 id="versionPopupTitle" style="margin-bottom:8px;">Nova Versão atualizada V1.0.2</h2>
+      <p style="font-size:.84rem;color:var(--muted);margin-bottom:16px;">
+        O aplicativo foi atualizado com melhorias no salvamento e abertura do Instagram.
+      </p>
+      <button type="button" class="btn btn-save" style="width:100%;" onclick="closeVersionPopup()">Continuar</button>
+    </div>
+  </div>
+
   <div class="overlay confirm-overlay" id="legalModal" onclick="closeBackdrop(event,'legalModal')">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
       <button type="button" class="close-btn" onclick="closeModal('legalModal')" aria-label="Fechar">x</button>
@@ -651,8 +667,10 @@
       <a id="modalWaLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa">Abrir WhatsApp</a>
     </div>
   </div>
-    <script>
-    const APP_VERSION = "v1.0.1";
+
+  <script>
+    const APP_VERSION = "V1.0.2";
+    const VERSION_SEEN_KEY = "iq_seen_app_version_v1";
     const BASE_CLIENTS_KEY = "iq_clientes_salvos_v3";
     const BASE_SETTINGS_KEY = "iq_config_v3";
     const BASE_ZOOM_KEY = "iq_zoom_v1";
@@ -682,13 +700,14 @@
       banlekUrl: "", portfolioEnabled: false, portfolioLabel: "Portfólio", portfolioUrl: "",
       instaHandle: "", colorNavy: "#1F374F", colorBlue: "#21558D", colorCyan: "#41C4F4", colorBg: "#F4F7FA"
     };
-function createFreshDefaultConfig() {
-  return {
-    ...DEFAULT_CONFIG,
-    packages: DEFAULT_CONFIG.packages.map(p => ({ ...p })),
-    customPresets: {}
-  };
-}
+
+    function createFreshDefaultConfig() {
+      return {
+        ...DEFAULT_CONFIG,
+        packages: DEFAULT_CONFIG.packages.map(p => ({ ...p })),
+        customPresets: {}
+      };
+    }
 
     let currentUser = null, clientsCache = [], cfg = createFreshDefaultConfig();
     let selectedPkgIndex = 0, selectedAvulso = "unit", lastWaSignature = "", currentZoom = 1, pendingConfirm = null;
@@ -712,7 +731,7 @@ function createFreshDefaultConfig() {
     const openSafeExternal = u => { const s = sanitizeHttpUrl(u); if (s) window.open(s, "_blank", "noopener,noreferrer"); };
     const getActivePkgs = () => Array.isArray(cfg.packages) && cfg.packages.length ? cfg.packages : createFreshDefaultConfig().packages;
     const cleanPrice = v => (String(v ?? "").replace(/^R\$\s*/i, "").trim()) || "0,00";
-    const cleanSlug = v => String(v ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
+    const cleanSlug = v => String(v ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
     const makeUuid = () => crypto?.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => ((Math.random() * 16 | 0) & (c === "x" ? 15 : 3) | (c === "x" ? 0 : 8)).toString(16));
 
     function normalizeHex(hex, fallback) {
@@ -721,6 +740,22 @@ function createFreshDefaultConfig() {
       if (m3) return "#" + m3[1].split("").map(ch => ch + ch).join("").toUpperCase();
       const m6 = raw.match(/^#([0-9a-fA-F]{6})$/);
       return m6 ? "#" + m6[1].toUpperCase() : fallback;
+    }
+
+    function showVersionPopupOnce() {
+      try {
+        const lastSeen = localStorage.getItem(VERSION_SEEN_KEY);
+        if (lastSeen === APP_VERSION) return;
+        localStorage.setItem(VERSION_SEEN_KEY, APP_VERSION);
+      } catch {}
+      const titleEl = $("versionPopupTitle");
+      if (titleEl) titleEl.textContent = `Nova Versão atualizada ${APP_VERSION}`;
+      openModal("versionPopupModal");
+    }
+
+    function closeVersionPopup() {
+      try { localStorage.setItem(VERSION_SEEN_KEY, APP_VERSION); } catch {}
+      closeModal("versionPopupModal");
     }
 
     function loadSavedZoom(uid = currentUser?.uid) {
@@ -816,7 +851,8 @@ function createFreshDefaultConfig() {
       };
       if (map[key] && await askConfirmation(map[key][0], map[key][1])) await map[key][2]();
     }
-        function loadLocalConfig(uid = currentUser?.uid) {
+
+    function loadLocalConfig(uid = currentUser?.uid) {
       try {
         const parsed = JSON.parse(localStorage.getItem(getUserScopedKey(BASE_SETTINGS_KEY, uid)) || "null");
         if (!parsed) return createFreshDefaultConfig();
@@ -846,21 +882,34 @@ function createFreshDefaultConfig() {
       const d = raw.replace(/\D/g, "");
       return (d.length >= 10 && d.length <= 11) ? `https://wa.me/55${d}` : (d.length >= 12 ? `https://wa.me/${d}` : "");
     }
-<!-- Salvar Instagram-->
-    function getInstaUrl() {
-  const raw = (cfg.instaHandle || "").trim();
-  if (!raw) return "";
-  if (/^(https?:\/\/)?(www\.)?instagram\.com\//i.test(raw)) {
-    return sanitizeHttpUrl(raw);
-  }
-  const h = raw
-    .replace(/^@+/, "")
-    .replace(/\/+$/, "")
-    .replace(/[^a-zA-Z0-9._-]/g, "")
-    .trim();
-  return h ? `https://instagram.com/${h}` : "";
-}
 
+    function parseInstagramUrl(rawInput) {
+      const raw = String(rawInput ?? cfg.instaHandle ?? "").trim();
+      if (!raw) return "";
+      const withoutAtPrefix = raw.replace(/^@+/, "").trim();
+      if (/^(https?:\/\/)?(www\.)?instagram\.com\//i.test(withoutAtPrefix)) {
+        const normalizedUrl = /^https?:\/\//i.test(withoutAtPrefix)
+          ? withoutAtPrefix
+          : `https://${withoutAtPrefix.replace(/^\/+/, "")}`;
+        const safe = sanitizeHttpUrl(normalizedUrl);
+        try {
+          const u = new URL(safe);
+          const cleanPath = u.pathname.replace(/\/+$/, "");
+          if (!cleanPath || cleanPath === "") return "";
+          return `https://www.instagram.com${cleanPath}/`;
+        } catch {
+          return "";
+        }
+      }
+      if (/\s/.test(withoutAtPrefix) || withoutAtPrefix.includes("/")) return "";
+      const handle = withoutAtPrefix.replace(/[^a-zA-Z0-9._]/g, "");
+      if (!handle || handle.length > 30 || !/^[a-zA-Z0-9._]+$/.test(handle)) return "";
+      return `https://www.instagram.com/${handle}/`;
+    }
+
+    function getInstaUrl() {
+      return parseInstagramUrl(cfg.instaHandle);
+    }
 
     function isDarkHex(hex) {
       const n = normalizeHex(hex, "#F4F7FA").replace("#", "");
@@ -965,7 +1014,10 @@ function createFreshDefaultConfig() {
       if (isLogged && rawInsta && iUrl) {
         socialBox.classList.remove("hidden");
         fLink.href = iUrl;
-        fLink.textContent = /^https?:\/\//i.test(rawInsta) ? rawInsta : (rawInsta.startsWith("@") ? rawInsta : `@${rawInsta}`);
+        const cleanDisplay = rawInsta.replace(/^@+/, "");
+        fLink.textContent = /^(https?:\/\/)?(www\.)?instagram\.com\//i.test(cleanDisplay)
+          ? iUrl
+          : `@${cleanDisplay}`;
       } else {
         socialBox.classList.add("hidden");
         fLink.removeAttribute("href");
@@ -1069,7 +1121,8 @@ function createFreshDefaultConfig() {
       const c = collectPkgRowsFromForm().filter((_, i) => i !== idx);
       renderPkgEditRows(c.length ? c : createFreshDefaultConfig().packages);
     }
-        async function persistConfigCloud(nextCfg, userId = currentUser?.uid) {
+
+    async function persistConfigCloud(nextCfg, userId = currentUser?.uid) {
       saveLocalConfig(nextCfg, userId);
       applyConfigToUI(false);
       if (!window.fbDb) return { ok: false, reason: "Firebase não inicializado" };
@@ -1116,15 +1169,27 @@ function createFreshDefaultConfig() {
 
     async function saveSocialOnly() {
       const raw = $("cfgInstaHandle").value.trim();
-      if (raw && !getInstaUrl()) return ($("socialFeedback").textContent = "Informe um @ ou link válido do Instagram.");
-      const res = await persistConfigCloud({ ...cfg, instaHandle: raw });
+      const parsedUrl = raw ? parseInstagramUrl(raw) : "";
+      if (raw && !parsedUrl) {
+        $("socialFeedback").textContent = "Informe um @ válido (ex: @seu_perfil) ou link do Instagram.";
+        return;
+      }
+      const normalizedValue = !raw
+        ? ""
+        : (/^(https?:\/\/)?(www\.)?instagram\.com\//i.test(raw.replace(/^@+/, ""))
+            ? parsedUrl
+            : `@${raw.replace(/^@+/, "").replace(/[^a-zA-Z0-9._]/g, "")}`);
+      $("cfgInstaHandle").value = normalizedValue;
+      const res = await persistConfigCloud({ ...cfg, instaHandle: normalizedValue });
       $("socialFeedback").textContent = res.ok ? "Instagram salvo na sua conta." : `Salvo localmente (${res.reason}).`;
     }
 
     function shareInstagram() {
-      const u = getInstaUrl();
+      const inputVal = $("cfgInstaHandle")?.value.trim();
+      const u = inputVal ? parseInstagramUrl(inputVal) : getInstaUrl();
       if (!u) return ($("socialFeedback").textContent = "Cadastre seu @ ou link do Instagram primeiro.");
-      copyText(u); openSameTab(u);
+      copyText(u);
+      openSafeExternal(u);
     }
 
     function shareWhatsAppSocial() {
@@ -1184,12 +1249,15 @@ function createFreshDefaultConfig() {
           });
         } catch { cloudFailed = true; }
       }
-      const text = `FEEDBACK SITE (${type.toUpperCase()} - ${APP_VERSION})\nFotógrafo: ${author} (${email})\nMensagem: ${msg}`;
+      const text = `FEEDBACK SITE (${type.toUpperCase()} - ${APP_VERSION})
+Fotógrafo: ${author} (${email})
+Mensagem: ${msg}`;
       copyText(text); $("fbMessage").value = "";
       fb.textContent = cloudFailed ? "Abrindo WhatsApp..." : "Feedback registrado. Abrindo WhatsApp...";
       openSameTab(CEO_WHATSAPP ? `https://wa.me/${CEO_WHATSAPP}?text=${encodeURIComponent(text)}` : `${CEO_WA_LINK}?text=${encodeURIComponent(text)}`);
     }
-        const updateSyncBadge = (txt = "") => { $("syncBadge").textContent = txt || (currentUser?.email ? "Sincronizado no Firebase" : "Armazenamento local"); };
+
+    const updateSyncBadge = (txt = "") => { $("syncBadge").textContent = txt || (currentUser?.email ? "Sincronizado no Firebase" : "Armazenamento local"); };
     function openDrawer() { if (currentUser) { $("menuDrawer").classList.add("open"); $("drawerOverlay").classList.add("open"); } }
     function closeDrawer() { $("menuDrawer").classList.remove("open"); $("drawerOverlay").classList.remove("open"); }
 
@@ -1199,6 +1267,10 @@ function createFreshDefaultConfig() {
       document.querySelectorAll(".opt-sec").forEach(s => s.classList.add("hidden"));
       document.querySelectorAll(".drawer-item").forEach(b => b.classList.toggle("active", b.dataset.section === sec));
       if (sec === "secConfig") populateOptionInputs();
+      if (sec === "secSocial") {
+        $("cfgInstaHandle").value = cfg.instaHandle || "";
+        $("socialFeedback").textContent = "";
+      }
       $(sec).classList.remove("hidden");
       openModal("optionsModal");
     }
@@ -1276,6 +1348,7 @@ function createFreshDefaultConfig() {
       applyConfigToUI(true);
       renderClients();
       attachAuthListener();
+      showVersionPopupOnce();
     });
 
     function validateAuthFields(email, password) {
@@ -1368,7 +1441,8 @@ function createFreshDefaultConfig() {
       $("gateEmail").value = ""; $("gatePass").value = "";
       $("gateFeedback").textContent = "Entre com outra conta.";
     }
-        async function pullCloud() {
+
+    async function pullCloud() {
       if (!window.fbDb || !currentUser) return;
       const uid = currentUser.uid;
       updateSyncBadge("Sincronizando...");
@@ -1408,7 +1482,12 @@ function createFreshDefaultConfig() {
     }
 
     function openModal(id) { if (id === "clientModal") $("clientFeedback").textContent = ""; $(id).classList.add("open"); }
-    function closeModal(id) { $(id).classList.remove("open"); }
+    function closeModal(id) {
+      if (id === "versionPopupModal") {
+        try { localStorage.setItem(VERSION_SEEN_KEY, APP_VERSION); } catch {}
+      }
+      $(id).classList.remove("open");
+    }
     function closeBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
 
     function getLocalClients(uid = currentUser?.uid) {
@@ -1467,7 +1546,9 @@ function createFreshDefaultConfig() {
       if (c) { await persistClient(c); setTab("clientes"); }
     }
 
-    const buildMsg = c => [`Nome: ${c.name}`, `Data: ${fmtDate(c.birthday)}`, `Horário: ${c.time}`, `Pacote: ${c.packageTitle} (R$ ${cleanPrice(c.packagePrice)})`, `Status: ${c.status || "Aguardando confirmação"}`].join("\n\n");
+    const buildMsg = c => [`Nome: ${c.name}`, `Data: ${fmtDate(c.birthday)}`, `Horário: ${c.time}`, `Pacote: ${c.packageTitle} (R$ ${cleanPrice(c.packagePrice)})`, `Status: ${c.status || "Aguardando confirmação"}`].join("
+
+");
     const normPhone = r => { const d = String(r || "").replace(/\D/g, ""); return (d.length >= 10 && d.length <= 11) ? "55" + d : (d.length >= 12 ? d : ""); };
     const sendWa = (p, m) => { copyText(m); openSafeExternal(p ? `https://wa.me/${p}?text=${encodeURIComponent(m)}` : `https://api.whatsapp.com/send?text=${encodeURIComponent(m)}`); };
 

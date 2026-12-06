@@ -30,7 +30,7 @@
       sendPasswordResetEmail, signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
     import {
-      getFirestore, doc, setDoc, getDoc, collection,
+      initializeFirestore, getFirestore, doc, setDoc, getDoc, collection,
       getDocs, updateDoc, deleteDoc, query, where
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -48,7 +48,11 @@
       if (firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("SUA_")) {
         const app = initializeApp(firebaseConfig);
         window.fbAuth = getAuth(app);
-        window.fbDb = getFirestore(app);
+        try {
+          window.fbDb = initializeFirestore(app, { experimentalForceLongPolling: true, useFetchStreams: false });
+        } catch (_) {
+          window.fbDb = getFirestore(app);
+        }
         window.fb = {
           signInWithEmailAndPassword, createUserWithEmailAndPassword,
           sendPasswordResetEmail, signOut, onAuthStateChanged,
@@ -412,7 +416,7 @@
         <button type="button" onclick="openLegalModal('pwa')">App Instalável</button>
       </p>
       <div class="version-pill">
-        <span>Versão instalada: <strong id="appVersionBadge">V1.0.4</strong></span>
+        <span>Versão instalada: <strong id="appVersionBadge">V1.0.5</strong></span>
       </div>
     </footer>
   </div>
@@ -659,7 +663,7 @@
     <div class="modal version-popup-card" role="dialog" aria-modal="true" aria-labelledby="versionPopupTitle">
       <button type="button" class="close-btn" onclick="closeVersionPopup()" aria-label="Fechar">x</button>
       <span class="version-popup-tag">Atualização do Sistema</span>
-      <h2 id="versionPopupTitle" style="margin-bottom:8px;">Nova Versão atualizada V1.0.4</h2>
+      <h2 id="versionPopupTitle" style="margin-bottom:8px;">Nova Versão atualizada V1.0.5</h2>
       <p style="font-size:.84rem;color:var(--muted);margin-bottom:16px;">
         Novos fotógrafos cadastrados agora abrem direto a edição da conta (nome, idade, cidade e especialidade) logo após criar o cadastro, além de melhorias de estabilidade.
       </p>
@@ -709,7 +713,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "V1.0.4";
+    const APP_VERSION = "V1.0.5";
     const VERSION_SEEN_KEY = "iq_seen_app_version_v1";
     const BASE_CLIENTS_KEY = "iq_clientes_salvos_v3";
     const BASE_SETTINGS_KEY = "iq_config_v3";

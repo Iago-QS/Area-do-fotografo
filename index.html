@@ -218,9 +218,12 @@
     .slug-box{background:#EAF4FC;border:1.5px solid #BCE0FA;border-radius:10px;padding:10px;font-size:.78rem;color:#1F374F;margin-top:8px;word-break:break-all}
 
     .profile-icon-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
-    .profile-icon-preview{width:46px;height:46px;border-radius:50%;border:2px solid var(--cyan);background:#EAF4FC;color:var(--navy);display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-weight:700;font-size:.9rem;overflow:hidden;flex-shrink:0}
+    .profile-icon-preview{width:52px;height:52px;border-radius:50%;border:2px solid var(--cyan);background:#EAF4FC;color:var(--navy);display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-weight:700;font-size:.95rem;overflow:hidden;flex-shrink:0}
     .profile-icon-preview img{width:100%;height:100%;object-fit:cover;display:block}
     .profile-icon-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+    .onboarding-banner{background:linear-gradient(135deg,#EAF4FC,#F5FAFF);border:1.5px solid var(--cyan);border-radius:12px;padding:11px 13px;margin-bottom:12px;font-size:.8rem;color:#1F374F}
+    .onboarding-banner strong{display:block;color:#21558D;font-size:.84rem;margin-bottom:2px}
 
     .slug-box strong{display:block;color:#21558D;margin-bottom:3px;font-size:.72rem;text-transform:uppercase}
 
@@ -409,7 +412,7 @@
         <button type="button" onclick="openLegalModal('pwa')">App Instalável</button>
       </p>
       <div class="version-pill">
-        <span>Versão instalada: <strong id="appVersionBadge">V1.0.2</strong></span>
+        <span>Versão instalada: <strong id="appVersionBadge">V1.0.4</strong></span>
       </div>
     </footer>
   </div>
@@ -525,24 +528,6 @@
           </div>
         </div>
 
-        <div class="cfg-block">
-          <div class="cfg-block-head">
-            <span class="cfg-block-title">Foto de Perfil (Ícone)</span>
-            <button type="button" class="reset-mini-btn" onclick="removeProfileAvatar()">Remover Foto</button>
-          </div>
-          <div class="profile-icon-row">
-            <div class="profile-icon-preview" id="cfgAvatarPreview" aria-label="Prévia da foto de perfil">IQF</div>
-            <div class="profile-icon-actions">
-              <label class="btn btn-pix" style="padding:7px 11px;font-size:.78rem;margin:0;">
-                Escolher Foto
-                <input type="file" id="cfgAvatarFile" accept="image/*" style="display:none;" onchange="handleProfileAvatarFile(event)" />
-              </label>
-              <button type="button" class="btn btn-del" style="padding:7px 11px;font-size:.78rem;" id="btnRemoveAvatar" onclick="removeProfileAvatar()">Remover</button>
-            </div>
-          </div>
-          <p style="font-size:.74rem;color:var(--muted);">Aparece como ícone pequeno aqui nas Configurações e é salva na configuração para a área dos clientes.</p>
-        </div>
-
         <p class="feedback" id="cfgFeedback"></p>
         <div class="actions">
           <button type="button" class="btn btn-save" onclick="saveSettings()">Salvar Configurações</button>
@@ -569,12 +554,43 @@
 
       <div id="secConta" class="opt-sec hidden">
         <h2>Conta &amp; LGPD</h2>
+
+        <div class="onboarding-banner hidden" id="newAccountOnboardingBox">
+          <strong>Bem-vindo(a)! Complete seu perfil de fotógrafo</strong>
+          Preencha seu nome, idade e especialidade/cidade abaixo para personalizar sua conta antes de começar.
+        </div>
+
+        <div class="cfg-block">
+          <div class="cfg-block-head">
+            <span class="cfg-block-title">Foto de Perfil (Ícone)</span>
+            <button type="button" class="reset-mini-btn" id="btnResetAvatarTop" onclick="removeProfileAvatar()">Remover Foto</button>
+          </div>
+          <div class="profile-icon-row">
+            <div class="profile-icon-preview" id="accAvatarPreview" aria-label="Prévia da foto de perfil">IQF</div>
+            <div class="profile-icon-actions">
+              <label class="btn btn-pix" style="padding:7px 11px;font-size:.78rem;margin:0;">
+                Escolher Foto
+                <input type="file" id="accAvatarFile" accept="image/*" style="display:none;" onchange="handleProfileAvatarFile(event)" />
+              </label>
+              <button type="button" class="btn btn-del" style="padding:7px 11px;font-size:.78rem;" id="btnRemoveAvatar" onclick="removeProfileAvatar()">Remover</button>
+            </div>
+          </div>
+          <p style="font-size:.74rem;color:var(--muted);">Aparece no seu perfil e é sincronizada para a área dos clientes.</p>
+        </div>
+
         <div class="cfg-block">
           <div class="cfg-block-head">
             <span class="cfg-block-title">Dados do Perfil</span>
             <button type="button" class="reset-mini-btn" onclick="confirmResetSection('profile')">Resetar Perfil</button>
           </div>
-          <div class="field"><label for="accProfileName">Seu nome no perfil</label><input type="text" id="accProfileName" placeholder="Seu nome como fotógrafo" /></div>
+          <div class="row-2" style="margin-bottom:10px;">
+            <div class="field"><label for="accProfileName">Nome completo / artístico</label><input type="text" id="accProfileName" placeholder="Ex: Iago Queiroz" /></div>
+            <div class="field"><label for="accProfileAge">Idade</label><input type="number" id="accProfileAge" min="14" max="120" placeholder="Ex: 22" /></div>
+          </div>
+          <div class="row-2" style="margin-bottom:10px;">
+            <div class="field"><label for="accProfileCity">Cidade / Região de atendimento</label><input type="text" id="accProfileCity" placeholder="Ex: Fortaleza - CE" /></div>
+            <div class="field"><label for="accProfileSpecialty">Especialidade fotográfica</label><input type="text" id="accProfileSpecialty" placeholder="Ex: Esportes, Ensaios, Eventos" /></div>
+          </div>
           <div class="row-2">
             <div class="field"><label for="accHeaderTitle">Título no topo</label><input type="text" id="accHeaderTitle" placeholder="Seu estúdio ou nome" /></div>
             <div class="field"><label for="accHeaderSub">Subtítulo no topo</label><input type="text" id="accHeaderSub" placeholder="Fotografia" /></div>
@@ -643,9 +659,9 @@
     <div class="modal version-popup-card" role="dialog" aria-modal="true" aria-labelledby="versionPopupTitle">
       <button type="button" class="close-btn" onclick="closeVersionPopup()" aria-label="Fechar">x</button>
       <span class="version-popup-tag">Atualização do Sistema</span>
-      <h2 id="versionPopupTitle" style="margin-bottom:8px;">Nova Versão atualizada V1.0.3</h2>
+      <h2 id="versionPopupTitle" style="margin-bottom:8px;">Nova Versão atualizada V1.0.4</h2>
       <p style="font-size:.84rem;color:var(--muted);margin-bottom:16px;">
-        Adicionamos foto de perfil (ícone) nas Configurações com opção de remover e envio sincronizado para a área dos clientes.
+        Novos fotógrafos cadastrados agora abrem direto a edição da conta (nome, idade, cidade e especialidade) logo após criar o cadastro, além de melhorias de estabilidade.
       </p>
       <button type="button" class="btn btn-save" style="width:100%;" onclick="closeVersionPopup()">Continuar</button>
     </div>
@@ -693,7 +709,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "V1.0.3";
+    const APP_VERSION = "V1.0.4";
     const VERSION_SEEN_KEY = "iq_seen_app_version_v1";
     const BASE_CLIENTS_KEY = "iq_clientes_salvos_v3";
     const BASE_SETTINGS_KEY = "iq_config_v3";
@@ -717,7 +733,7 @@
     };
 
     const DEFAULT_CONFIG = {
-      publicSlug: "", profileName: "", profileAvatar: "",
+      publicSlug: "", profileName: "", profileAge: "", profileCity: "", profileSpecialty: "", profileAvatar: "",
       headerTitle: "Área do Fotógrafo", headerSubtitle: "Iago Queiroz Fotografia",
       pkgEnabled: true, packages: BUILTIN_PRESETS["Pacotes"].map(x => ({ ...x })), customPresets: {},
       waInput: "", avulsoEnabled: true, avulsoPrice: "0,00", facialEnabled: true, facialPrice: "0,00",
@@ -735,7 +751,7 @@
 
     let currentUser = null, clientsCache = [], cfg = createFreshDefaultConfig();
     let selectedPkgIndex = 0, selectedAvulso = "unit", lastWaSignature = "", currentZoom = 1, pendingConfirm = null;
-    let authBusy = false;
+    let authBusy = false, pendingNewAccountOnboarding = false;
 
     const $ = id => document.getElementById(id);
     const esc = t => String(t ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -755,7 +771,7 @@
     const openSafeExternal = u => { const s = sanitizeHttpUrl(u); if (s) window.open(s, "_blank", "noopener,noreferrer"); };
     const getActivePkgs = () => Array.isArray(cfg.packages) && cfg.packages.length ? cfg.packages : createFreshDefaultConfig().packages;
     const cleanPrice = v => (String(v ?? "").replace(/^R\$\s*/i, "").trim()) || "0,00";
-    const cleanSlug = v => String(v ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
+    const cleanSlug = v => String(v ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
     const makeUuid = () => crypto?.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => ((Math.random() * 16 | 0) & (c === "x" ? 15 : 3) | (c === "x" ? 0 : 8)).toString(16));
 
     function normalizeHex(hex, fallback) {
@@ -860,9 +876,17 @@
           populateOptionInputs();
           $("socialFeedback").textContent = r.ok ? "Instagram resetado." : `Resetado localmente (${r.reason}).`;
         }],
-        profile: ["Resetar Perfil", "Restaurar nome, título e subtítulo do cabeçalho?", async () => {
+        profile: ["Resetar Perfil", "Restaurar nome, idade, cidade, especialidade e cabeçalho?", async () => {
           const d = createFreshDefaultConfig();
-          const r = await persistConfigCloud({ ...cfg, profileName: "", headerTitle: d.headerTitle, headerSubtitle: d.headerSubtitle });
+          const r = await persistConfigCloud({
+            ...cfg,
+            profileName: "",
+            profileAge: "",
+            profileCity: "",
+            profileSpecialty: "",
+            headerTitle: d.headerTitle,
+            headerSubtitle: d.headerSubtitle
+          });
           populateOptionInputs();
           $("accFeedback").textContent = r.ok ? "Perfil resetado." : `Resetado localmente (${r.reason}).`;
         }],
@@ -1087,22 +1111,21 @@
       if ($("clientLinkPreview")) $("clientLinkPreview").textContent = slug ? `cliente.html?p=${slug}` : "cliente.html?p=(defina seu slug)";
     }
 
-
     function renderProfileAvatarUI() {
       const avatar = typeof cfg.profileAvatar === "string" ? cfg.profileAvatar : "";
-      const box = $("cfgAvatarPreview");
+      const box = $("accAvatarPreview");
       const remBtn = $("btnRemoveAvatar");
+      const topResetBtn = $("btnResetAvatarTop");
       if (box) {
         if (avatar) {
           box.innerHTML = `<img src="${esc(avatar)}" alt="Foto de perfil" />`;
         } else {
-          const initials = (cfg.headerTitle || cfg.profileName || "IQF").trim().slice(0, 3).toUpperCase() || "IQF";
+          const initials = (cfg.profileName || cfg.headerTitle || "IQF").trim().slice(0, 3).toUpperCase() || "IQF";
           box.textContent = initials;
         }
       }
-      if (remBtn) {
-        remBtn.disabled = !avatar;
-      }
+      if (remBtn) remBtn.disabled = !avatar;
+      if (topResetBtn) topResetBtn.disabled = !avatar;
     }
 
     function compressAvatarDataUrl(file) {
@@ -1139,12 +1162,12 @@
       const file = event?.target?.files?.[0];
       if (!file) return;
       if (!file.type || !file.type.startsWith("image/")) {
-        $("cfgFeedback").textContent = "Selecione um arquivo de imagem válido.";
+        $("accFeedback").textContent = "Selecione um arquivo de imagem válido.";
         event.target.value = "";
         return;
       }
       if (file.size > 5 * 1024 * 1024) {
-        $("cfgFeedback").textContent = "Escolha uma imagem de até 5 MB.";
+        $("accFeedback").textContent = "Escolha uma imagem de até 5 MB.";
         event.target.value = "";
         return;
       }
@@ -1152,11 +1175,11 @@
         const dataUrl = await compressAvatarDataUrl(file);
         const res = await persistConfigCloud({ ...cfg, profileAvatar: dataUrl });
         renderProfileAvatarUI();
-        $("cfgFeedback").textContent = res.ok
+        $("accFeedback").textContent = res.ok
           ? "Foto de perfil salva e enviada para a área dos clientes."
           : `Foto salva localmente (${res.reason}).`;
       } catch (err) {
-        $("cfgFeedback").textContent = err?.message || "Erro ao processar a foto de perfil.";
+        $("accFeedback").textContent = err?.message || "Erro ao processar a foto de perfil.";
       } finally {
         event.target.value = "";
       }
@@ -1165,14 +1188,24 @@
     async function removeProfileAvatar() {
       if (!cfg.profileAvatar) {
         renderProfileAvatarUI();
-        $("cfgFeedback").textContent = "Nenhuma foto de perfil definida.";
+        $("accFeedback").textContent = "Nenhuma foto de perfil definida.";
         return;
       }
       const res = await persistConfigCloud({ ...cfg, profileAvatar: "" });
       renderProfileAvatarUI();
-      $("cfgFeedback").textContent = res.ok
+      $("accFeedback").textContent = res.ok
         ? "Foto de perfil removida."
         : `Removida localmente (${res.reason}).`;
+    }
+
+    function populateAccountInputs() {
+      $("accProfileName").value = cfg.profileName || "";
+      $("accProfileAge").value = cfg.profileAge || "";
+      $("accProfileCity").value = cfg.profileCity || "";
+      $("accProfileSpecialty").value = cfg.profileSpecialty || "";
+      $("accHeaderTitle").value = cfg.headerTitle || "";
+      $("accHeaderSub").value = cfg.headerSubtitle || "";
+      renderProfileAvatarUI();
     }
 
     function populateOptionInputs() {
@@ -1191,11 +1224,8 @@
       $("cfgColorCyan").value = normalizeHex(cfg.colorCyan, "#41C4F4");
       $("cfgColorBg").value = normalizeHex(cfg.colorBg, "#F4F7FA");
       $("cfgPublicSlug").value = cleanSlug(cfg.publicSlug);
-      renderProfileAvatarUI();
       $("cfgInstaHandle").value = cfg.instaHandle || "";
-      $("accProfileName").value = cfg.profileName || "";
-      $("accHeaderTitle").value = cfg.headerTitle || "";
-      $("accHeaderSub").value = cfg.headerSubtitle || "";
+      populateAccountInputs();
       setZoom(currentZoom);
       updateClientLinkPreview();
       renderPresetButtons();
@@ -1316,13 +1346,40 @@
     }
 
     async function saveAccountDetails() {
+      const name = $("accProfileName").value.trim();
+      const ageRaw = $("accProfileAge").value.trim();
+      const city = $("accProfileCity").value.trim();
+      const specialty = $("accProfileSpecialty").value.trim();
+
+      if (ageRaw) {
+        const ageNum = Number(ageRaw);
+        if (!Number.isInteger(ageNum) || ageNum < 14 || ageNum > 120) {
+          $("accFeedback").textContent = "Informe uma idade válida entre 14 e 120 anos.";
+          return;
+        }
+      }
+
+      const defaultTitle = name ? `${name} Fotografia` : "Área do Fotógrafo";
+      const headerTitleVal = $("accHeaderTitle").value.trim();
+      const nextHeaderTitle = (!headerTitleVal || headerTitleVal === "Área do Fotógrafo") && name
+        ? defaultTitle
+        : (headerTitleVal || defaultTitle);
+
       const res = await persistConfigCloud({
         ...cfg,
-        profileName: $("accProfileName").value.trim(),
-        headerTitle: $("accHeaderTitle").value.trim() || "Área do Fotógrafo",
-        headerSubtitle: $("accHeaderSub").value.trim() || "Iago Queiroz Fotografia"
+        profileName: name,
+        profileAge: ageRaw,
+        profileCity: city,
+        profileSpecialty: specialty,
+        headerTitle: nextHeaderTitle,
+        headerSubtitle: $("accHeaderSub").value.trim() || (specialty || "Iago Queiroz Fotografia")
       });
-      $("accFeedback").textContent = res.ok ? "Dados da conta salvos." : `Salvo localmente (${res.reason}).`;
+
+      $("accHeaderTitle").value = cfg.headerTitle;
+      $("accHeaderSub").value = cfg.headerSubtitle;
+      renderProfileAvatarUI();
+      $("newAccountOnboardingBox")?.classList.add("hidden");
+      $("accFeedback").textContent = res.ok ? "Dados da conta salvos com sucesso." : `Salvo localmente (${res.reason}).`;
     }
 
     function exportUserDataJson() {
@@ -1375,18 +1432,26 @@
     function openDrawer() { if (currentUser) { $("menuDrawer").classList.add("open"); $("drawerOverlay").classList.add("open"); } }
     function closeDrawer() { $("menuDrawer").classList.remove("open"); $("drawerOverlay").classList.remove("open"); }
 
-    function openOptionModal(sec) {
+    function openOptionModal(sec, options = {}) {
       if (!currentUser || !$(sec)) return;
       closeDrawer();
       document.querySelectorAll(".opt-sec").forEach(s => s.classList.add("hidden"));
       document.querySelectorAll(".drawer-item").forEach(b => b.classList.toggle("active", b.dataset.section === sec));
       if (sec === "secConfig") populateOptionInputs();
+      if (sec === "secConta") {
+        populateAccountInputs();
+        $("accFeedback").textContent = options.feedback || "";
+        $("newAccountOnboardingBox")?.classList.toggle("hidden", !options.isNewAccount);
+      }
       if (sec === "secSocial") {
         $("cfgInstaHandle").value = cfg.instaHandle || "";
         $("socialFeedback").textContent = "";
       }
       $(sec).classList.remove("hidden");
       openModal("optionsModal");
+      if (sec === "secConta" && options.isNewAccount) {
+        setTimeout(() => $("accProfileName")?.focus(), 80);
+      }
     }
 
     function syncGateAndWorkspace() {
@@ -1432,8 +1497,17 @@
           syncGateAndWorkspace();
           applyConfigToUI(true);
           renderClients();
-          await pullCloud();
+          if (pendingNewAccountOnboarding) {
+            pendingNewAccountOnboarding = false;
+            openOptionModal("secConta", {
+              isNewAccount: true,
+              feedback: "Conta criada! Preencha seu nome, idade, cidade e especialidade."
+            });
+          } else {
+            await pullCloud();
+          }
         } else {
+          pendingNewAccountOnboarding = false;
           setZoom(loadSavedZoom(null));
           clientsCache = [];
           cfg = createFreshDefaultConfig();
@@ -1507,15 +1581,24 @@
       const err = validateAuthFields(email, password);
       if (err) return (fb.textContent = err);
       setAuthButtonsDisabled(true);
+      pendingNewAccountOnboarding = true;
       fb.textContent = "Criando conta do fotógrafo...";
       try {
+        const freshCfg = createFreshDefaultConfig();
         const cred = await window.fb.createUserWithEmailAndPassword(window.fbAuth, email, password);
+        currentUser = cred.user;
         $("gatePass").value = ""; fb.textContent = "";
         saveLocalClients([], cred.user.uid);
-        await persistConfigCloud(createFreshDefaultConfig(), cred.user.uid);
-        openOptionModal("secConfig");
-        $("cfgFeedback").textContent = "Conta criada! Preencha suas configurações.";
+        saveLocalConfig(freshCfg, cred.user.uid);
+        syncGateAndWorkspace();
+        applyConfigToUI(true);
+        openOptionModal("secConta", {
+          isNewAccount: true,
+          feedback: "Conta criada! Preencha seu nome, idade, cidade e especialidade."
+        });
+        await persistConfigCloud(freshCfg, cred.user.uid);
       } catch (err2) {
+        pendingNewAccountOnboarding = false;
         fb.textContent = err2?.message || "Não foi possível criar a conta.";
       } finally {
         setAuthButtonsDisabled(false);
@@ -1540,6 +1623,7 @@
 
     async function logoutProfile() {
       const prevUid = currentUser?.uid;
+      closeModal("optionsModal");
       if (window.fbAuth) await window.fb.signOut(window.fbAuth);
       if (prevUid) {
         try {
